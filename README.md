@@ -1,76 +1,56 @@
 <div align="center">
 
+<img src="brand/header.svg" alt="Subgen English for Plex: local English subtitles for your media library" width="720">
+
 # Subgen English for Plex
 
-### Missing subtitles should not make a media library unusable.
+Generate English subtitles locally for Plex-style media libraries.
 
-[![Release](https://img.shields.io/github/v/release/Herbertmt978/Subgen-English-Plex)](https://github.com/Herbertmt978/Subgen-English-Plex/releases)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+[![Release](https://img.shields.io/github/v/release/Herbertmt978/Subgen-English-Plex?label=Release&color=0EA5E9)](https://github.com/Herbertmt978/Subgen-English-Plex/releases)
+[![Licence: MIT](https://img.shields.io/badge/Licence-MIT-0F766E.svg)](LICENSE)
 
-[Quick start](#quick-start) · [Standalone use](#standalone-without-plex-or-arr) · [Hardware guide](#model-and-hardware-guide) · [Safety](#safety-and-trust) · [Configuration](./docs/CONFIGURATION.md) · [Install guide](./docs/INSTALL.md) · [Ops migration](./docs/MIGRATION.md)
+[Quick start](#quick-start) | [Standalone use](#standalone-without-plex-or-arr) | [Hardware guide](#model-and-hardware-guide) | [Safety](#safety-and-trust) | [Configuration](docs/CONFIGURATION.md) | [Installation](docs/INSTALL.md) | [Operations](#operations)
 
 </div>
 
----
+## What it is
 
-This project generates English subtitles locally, translates non-English speech into English, and watches media folders for new files. It is a focused, tested deployment of [McCloudS/Subgen](https://github.com/McCloudS/subgen), with stricter translation, queue, monitoring, and recovery behaviour for Plex-style libraries.
+This project watches media folders, transcribes speech and can translate
+non-English speech into English sidecar subtitles. It is a focused deployment
+of [McCloudS/Subgen](https://github.com/McCloudS/subgen) with additional
+translation, queue, monitoring and recovery behaviour. You can use it with Plex
+or run it independently with a local folder.
 
-**v0.5 bounds long-file memory use by processing the soundtrack in sections.**
-Activity/run-mode controls choose background or continuous work while retaining
-emergency safeguards. All six combinations have passed real
-CPU and RTX 5080 memory-pressure tests. The optional Linux Vulkan image and
-portable Windows package now pass standalone installation, cold memory
-calibration and normal folder-scan checks. Intel and AMD also passed real
-pressure/recovery tests, as has the Intel/CUDA pair. See the
-[v0.5 release notes](docs/RELEASE_NOTES_0.5.0.md) for the changes, current test
-coverage and limitations. Untested GPUs and RAM sizes are not presented as
-certified configurations.
+The packaged Linux Docker setup is the recommended starting point. It processes
+long files in bounded sections, selects one model for the whole file and yields
+memory under pressure. An optional Linux Vulkan image and portable Windows
+package support further hardware choices. See the [v0.5 release notes](docs/RELEASE_NOTES_0.5.0.md)
+for tested configurations, results and limits; hardware outside that evidence
+has not been qualified.
 
-The optional multi-device setting,
-`SUBGEN_DEVICES=cuda:0,vulkan:1`, selects which GPUs work on separate
-sections of a file; it is not limited to two. Every worker must use the same
-Whisper checkpoint and weight precision. Each GPU needs its own model copy,
-and all workers must fit in system RAM together. VRAM is not pooled.
-Integrated graphics use shared RAM, not an extra pool of memory.
+| Need | Start here |
+| --- | --- |
+| Install the packaged Linux image | [Quick start](#quick-start) |
+| Run without Plex or an *Arr service | [Standalone use](#standalone-without-plex-or-arr) |
+| Choose a model, GPU or multiple devices | [Model and hardware guide](#model-and-hardware-guide) and [device-bundle guide](docs/DEVICE_BUNDLE.md) |
+| Configure scheduling and network access | [Configuration](docs/CONFIGURATION.md) |
+| Recover or migrate an existing deployment | [Installation guide](docs/INSTALL.md) and [migration guide](docs/MIGRATION.md) |
 
-The private application path has run CUDA on an RTX 3090 and Vulkan on an AMD
-integrated GPU together, processing separate chunks and joining one subtitle
-file. Automatic mixed-language tests now retain all six checked returns to
-English in both transcription and translation using multilingual base.
-A short paired large-v3 test also retained the checked English/French passages
-and passed the subtitle writer after native timing and request-state repairs.
-After a native setting fix, eight Intel speech/silence checks passed. The
-portable Release package then ran Intel UHD 770 and RTX 5080 together with
-large-v3 over 651.48 seconds: transcription and English translation retained
-all six checked language transitions and joined in order. A previous local
-workstation reboot remains unexplained; it is not counted as a pass.
-Three-, four- and five-device tests use simulated workers, not physical GPUs.
-The optional [device-bundle guide](docs/DEVICE_BUNDLE.md) covers public model
-preparation, the Linux/Windows packages and hardware-bound RAM calibration.
-Single-device operation remains the default, and an extra GPU is not a promise
-of faster subtitles. A slower worker or the extra model copy can outweigh the benefit.
+## Capabilities and limits
 
-Intel or AMD can also handle language detection on its own; an NVIDIA card is
-not required as a separate detector. Leave source language automatic for speech
-that changes language. Use `TRANSCRIBE_OR_TRANSLATE=translate` for English
-output, or `transcribe` to keep the spoken language. Both require a multilingual
-model for non-English speech. Timing checks protect the subtitle file, but they
-cannot prove every word was heard correctly; model quality still matters.
-
-For the new source build, `SUBGEN_ACTIVITY=passive|balanced|max` sets how eagerly
-Subgen uses spare capacity. `SUBGEN_RUN_MODE=adaptive|dedicated` chooses whether
-to cooperate with optional application-priority signals. Start with
-`balanced` and `adaptive`. Dedicated still pauses for real memory pressure;
-max never removes reserves or long-file segmentation. See
-[work scheduling](docs/CONFIGURATION.md#work-scheduling) for limits and examples.
-
-Want it to run full force? Set `SUBGEN_ACTIVITY=max` and
-`SUBGEN_RUN_MODE=dedicated`. A camera FPS drop or another optional application
-signal won't pause Subgen in this mode. Genuine memory pressure still will.
-This can make other applications slower; it is a throughput choice, not a
-promise that Subgen has no effect on the rest of the machine.
-
-The public v0.5 default chooses the highest safe multilingual Whisper model once, processes long local files in bounded sequential windows, and yields model/audio memory when the host is under pressure. It keeps one transcription at a time and generates a finite no-extra-swap container limit from the Docker engine's verified capacity.
+- **English output:** transcribe English speech or translate other languages
+  with a multilingual Whisper model. Leave source language automatic for media
+  that changes language; model output still needs review.
+- **Capacity controls:** long files use bounded sections. The defaults are
+  `SUBGEN_ACTIVITY=balanced` and `SUBGEN_RUN_MODE=adaptive`; dedicated mode
+  can work more continuously while genuine memory pressure still pauses work.
+  See [work scheduling](docs/CONFIGURATION.md#work-scheduling).
+- **Hardware:** a single device is the default. Optional
+  [multi-device processing](docs/DEVICE_BUNDLE.md) uses separate model copies
+  and memory for each worker; extra GPUs do not guarantee faster subtitles.
+- **Evidence:** CPU, NVIDIA CUDA, Intel and AMD Vulkan paths have different
+  levels of physical qualification. The [release notes](docs/RELEASE_NOTES_0.5.0.md)
+  distinguish real hardware results from simulated multi-device tests.
 
 > [!IMPORTANT]
 > Whisper output can contain errors or hallucinated text. Treat generated subtitles as an accessibility aid, not an authoritative transcript for legal, medical, or safety-critical use.
@@ -535,7 +515,7 @@ Repeated polls of the same camera update never count as additional evidence.
 This camera-specific rule does not change the portable RAM/VRAM safeguards:
 CPU-only installations and other supported GPU setups do not need Frigate.
 
-See [installation](./docs/INSTALL.md#optional-shared-host-priority-producer) and
+See [installation](./docs/INSTALL.md#9-optional-shared-host-priority-producer) and
 [configuration](./docs/CONFIGURATION.md#shared-host-priority-signal) before
 adding the overlay.
 
