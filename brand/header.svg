@@ -1,17 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 176" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 176" role="img" aria-labelledby="title desc">
   <title id="title">Subgen English for Plex</title>
   <desc id="desc">An audio waveform becoming subtitle lines beside the project name on dark navy.</desc>
   <defs>
     <linearGradient id="back" x2="1" y2="1"><stop stop-color="#0b1428"/><stop offset="1" stop-color="#17243f"/></linearGradient>
     <linearGradient id="wave" x2="1" y2="1"><stop stop-color="#42d4eb"/><stop offset="1" stop-color="#a58cff"/></linearGradient>
   </defs>
-  <rect width="960" height="176" rx="22" fill="url(#back)"/>
-  <path d="M0 151h960" stroke="#29415b"/>
+  <rect width="720" height="176" rx="22" fill="url(#back)"/>
+  <path d="M0 151h720" stroke="#29415b"/>
   <circle cx="88" cy="88" r="58" fill="#152d45" stroke="#31566d"/>
   <path d="M44 75v18m10-29v40m10-53v66m10-42v18m10-32v46m10-57v70m10-45v19m10-35v51m10-25v17" stroke="url(#wave)" stroke-width="4" stroke-linecap="round"/>
   <path d="M52 130h56m-39 9h39" stroke="#d9eafa" stroke-width="4" stroke-linecap="round"/>
-  <text x="174" y="80" fill="#f4f8ff" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700">Subgen English for Plex</text>
-  <text x="176" y="113" fill="#b5c9d9" font-family="Arial, Helvetica, sans-serif" font-size="17">Local English subtitles for your media library</text>
-  <rect x="765" y="62" width="154" height="39" rx="19" fill="#173b50" stroke="#31738a"/>
-  <text x="842" y="87" fill="#87e0ed" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" text-anchor="middle">OPEN SOURCE</text>
+  <text x="174" y="100" fill="#f4f8ff" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700">Subgen English for Plex</text>
 </svg>
