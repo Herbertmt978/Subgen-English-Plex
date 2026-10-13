@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="brand/header.svg" alt="Subgen English for Plex: local English subtitles for your media library" width="720">
+<img src="brand/header.svg" alt="Subgen English for Plex: a waveform becoming English subtitles on a screen" width="880">
 
 # Subgen English for Plex
 
