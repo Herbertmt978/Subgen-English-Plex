@@ -342,15 +342,21 @@ def progress_percent(cursor: object, media_duration: object) -> int:
 def build_memory_snapshot(sample, capacity, decision, reserve_bytes) -> MemorySnapshot:
     """Build a truthful post-load snapshot without double-counting the model.
 
-    ``memory.current`` and host ``MemAvailable`` already include a resident
-    model.  Working headroom therefore subtracts only the configured host
-    reserve and finite-cgroup floor from the fresh sample; the model requirement
-    is displayed as evidence and is not subtracted a second time.
+    The cgroup working set and host ``MemAvailable`` already include a resident
+    model, and both leave out reclaimable disk cache.  Working headroom therefore
+    subtracts only the configured host reserve and finite-cgroup floor from the
+    fresh sample; the model requirement is displayed as evidence and is not
+    subtracted a second time.
     """
 
     reserve = _bytes_or_none(reserve_bytes)
     host_available = _bytes_or_none(getattr(sample, "host_available_bytes", None))
     cgroup_current = _bytes_or_none(getattr(sample, "cgroup_current_bytes", None))
+    cgroup_reclaimable = _bytes_or_none(
+        getattr(sample, "cgroup_reclaimable_bytes", None)
+    )
+    if cgroup_current is not None and cgroup_reclaimable is not None:
+        cgroup_current = max(0, cgroup_current - cgroup_reclaimable)
     capacity_limit = _finite_cgroup_limit(getattr(capacity, "cgroup_limit_bytes", None))
     cgroup_unbounded = getattr(capacity, "cgroup_unbounded", None) is True
     cgroup_limit_unknown = False

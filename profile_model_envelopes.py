@@ -26,6 +26,10 @@ import threading
 import time
 from typing import Callable, Mapping, Optional, Protocol, Sequence
 
+# As in subgen_override.py: stop NumPy's huge-page requests from raising this
+# process's own memory pressure. It must be set before NumPy is imported.
+os.environ.setdefault("NUMPY_MADVISE_HUGEPAGE", "0")
+
 from subgen_core import backend_release as backend_release_owner
 from subgen_core import model_envelope_catalog as catalog_owner
 from subgen_core import priority_pressure as priority_owner
@@ -1256,7 +1260,8 @@ class StableWhisperMeasurementAdapter:
             raise ProfilingTelemetryError("required profiler telemetry is unavailable")
         return ResourceUsage(
             host_used_bytes=sample.host_total_bytes - sample.host_available_bytes,
-            cgroup_used_bytes=sample.cgroup_current_bytes,
+            # Match admission: a run may start with the cgroup full of cache.
+            cgroup_used_bytes=sample.cgroup_working_set_bytes,
             device_used_bytes=sample.gpu_total_bytes - sample.gpu_free_bytes,
         )
 

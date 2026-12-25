@@ -388,7 +388,9 @@ an oversized cgroup can never inflate model or chunk policy above the host.
 
 The host reserve is outside the generated Subgen limit. Inside that single
 cgroup budget, the interpreter, runtime, resident model, decoded audio, and one
-active window are all charged together. No second pool is reserved for a
+active window are all charged together. Disk cache, which the kernel reclaims on
+demand, is not counted as use; otherwise a container that has read models and
+media could wait for ever to reload its model. No second pool is reserved for a
 chunk: fresh cgroup use is deducted during model admission, and live headroom
 governs later pressure handling. The listed window is an initial duration
 target, not a byte allowance.
@@ -433,7 +435,8 @@ The progress log is deliberately explicit about which values are live and which
 are planning evidence. `Memory available` is the guest operating system's fresh
 available-memory reading, not installed RAM or a hypervisor usage graph.
 `Memory reserved for system/priority tasks` is protected from Subgen. `Subgen
-memory in use / limit` is the current cgroup charge and finite hard limit.
+memory in use / limit` is the current cgroup charge without disk cache, and the
+finite hard limit.
 `Model suitable` is the automatic quality ceiling, while `Model using` is the
 selected fixed model and its measured-envelope or conservative admission
 requirement, including margin; that requirement is not live process RSS.
@@ -457,6 +460,18 @@ never use local-file segmentation in either mode.
 Invalid booleans, chunk values outside 5–60, empty/non-finite/non-positive host
 or GPU reserves, or `CANONICAL_SHARED_CUDA=True` without CUDA and a positive
 explicit GPU reserve reject startup with a configuration error.
+
+### `NUMPY_MADVISE_HUGEPAGE=0`
+
+Subgen sets this before NumPy loads, so NumPy does not ask Linux for 2 MiB
+pages. Building those pages for long audio can stall Subgen while Linux compacts
+memory, which Subgen would then read as memory pressure. It makes no difference
+where the host's transparent huge page mode is `never`. Where the host's
+`defrag` setting is `always`, Linux can still stall Subgen to build these pages.
+
+To restore NumPy's own default, add `NUMPY_MADVISE_HUGEPAGE=1` to the Subgen
+service's `environment` in a Compose override. The supplied Compose files do not
+pass it from `.env`.
 
 ## Work scheduling
 

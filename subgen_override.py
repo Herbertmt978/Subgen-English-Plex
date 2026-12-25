@@ -65,6 +65,12 @@ from datetime import datetime
 from threading import Lock, Timer
 from typing import List, Union
 
+# NumPy asks Linux for 2 MiB pages by default. Loading a long soundtrack then
+# stalls this process while the kernel compacts memory to build them, and
+# Subgen reads its own stall as other work waiting for memory and yields.
+# NumPy reads this once, on import; an operator's own value still wins.
+os.environ.setdefault("NUMPY_MADVISE_HUGEPAGE", "0")
+
 import av
 import faster_whisper
 import ffmpeg

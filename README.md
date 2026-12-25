@@ -316,8 +316,8 @@ host, not a promise that a live load will fit:
 | 64 GiB | 9984 MiB | 24576 MiB | `large-v3` | 30 minutes |
 | 128 GiB | 19712 MiB | 24576 MiB | `large-v3` | 30 minutes |
 
-Current cgroup use or lower host `MemAvailable` can select a smaller candidate
-or leave Subgen waiting without marking the file. An explicit
+Current cgroup use, without disk cache, or lower host `MemAvailable` can select
+a smaller candidate or leave Subgen waiting without marking the file. An explicit
 `MEMORY_PRESSURE_RESERVE_GIB` can only increase the automatic host protection;
 it cannot reduce it.
 

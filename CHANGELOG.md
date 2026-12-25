@@ -4,6 +4,19 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- Disk cache no longer keeps Subgen waiting after it yields to memory pressure.
+  Cache left from reading models and media counted as memory in use, so a
+  container that was idle and mostly empty could stay below the reload
+  requirement for hours or until it was restarted. Cache is now left out of
+  admission, recovery, cgroup headroom and envelope measurement. Limits,
+  reserves and margins are unchanged.
+- NumPy's request for 2 MiB pages is off by default. While long audio loaded,
+  Linux compacted memory to build those pages and Subgen waited, which raised
+  the container's own memory-pressure reading and made Subgen yield to itself.
+  See `NUMPY_MADVISE_HUGEPAGE` in the configuration guide.
+
 ## [0.5.0] - 2026-09-06
 
 CPU, CUDA, standalone Intel/AMD and paired Intel/CUDA tests passed their

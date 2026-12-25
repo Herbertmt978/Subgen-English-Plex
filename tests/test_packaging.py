@@ -1,6 +1,8 @@
 """Contracts that keep modular code in packaged and source-bind deployments."""
 
+import ast
 import re
+import sys
 from pathlib import Path
 
 import pytest
@@ -868,3 +870,25 @@ def test_contributing_requires_local_or_idle_simulator_verification():
     assert "only if your task woke it" in contributing
     assert "not dispatched for v0.5.0" in contributing
     assert "image publication" in contributing
+
+
+@pytest.mark.parametrize(
+    "filename", ["subgen_override.py", "profile_model_envelopes.py"]
+)
+def test_numpy_huge_page_requests_are_off_before_anything_can_import_numpy(filename):
+    source = (ROOT / filename).read_text(encoding="utf-8")
+    setting = 'os.environ.setdefault("NUMPY_MADVISE_HUGEPAGE", "0")'
+
+    assert source.count(setting) == 1
+    earlier = ast.parse(source[: source.index(setting)])
+    imported = {
+        name.split(".")[0]
+        for node in ast.walk(earlier)
+        for name in (
+            [alias.name for alias in node.names]
+            if isinstance(node, ast.Import)
+            else [node.module] if isinstance(node, ast.ImportFrom) else []
+        )
+    }
+    assert "os" in imported
+    assert imported <= sys.stdlib_module_names

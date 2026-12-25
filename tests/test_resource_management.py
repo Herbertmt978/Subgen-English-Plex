@@ -3582,3 +3582,84 @@ def test_disabled_priority_status_does_not_fabricate_clear_evidence():
     assert priority["transition_observation_digest"] is None
     assert priority["transition_sequence"] == 0
     assert priority["distinct_clear_count"] == 0
+
+
+def cache_filled_sample(**changes):
+    """A 10 GiB container as measured while it was held closed for hours.
+
+    It used 3.89 GiB, of which 2.84 GiB was disk cache nobody was using.
+    """
+
+    values = {
+        "host_available_bytes": 14 * GIB,
+        "host_total_bytes": 24 * GIB,
+        "cgroup_current_bytes": 3984 * MIB,
+        "cgroup_limit_bytes": 10 * GIB,
+        "cgroup_reclaimable_bytes": 2908 * MIB,
+    }
+    values.update(changes)
+    return healthy_sample(**values)
+
+
+@pytest.mark.parametrize(
+    ("reclaimable", "state"),
+    [(2908 * MIB, "normal"), (None, "recovering")],
+)
+def test_recovery_reopens_when_only_disk_cache_fills_the_cgroup(reclaimable, state):
+    controller = PressureController(
+        reserve_bytes=4 * GIB,
+        selected_requirement=resource_policy.model_load_requirement("medium"),
+        require_cgroup=True,
+        clock=lambda: 5.0,
+    )
+    controller.mark_released("memory_pressure")
+
+    for second in range(1, 4):
+        controller.observe(
+            cache_filled_sample(
+                observed_at=float(second), cgroup_reclaimable_bytes=reclaimable
+            ),
+            model_resident=False,
+        )
+
+    assert controller.state == state
+    assert controller.admission_open is (state == "normal")
+
+
+@pytest.mark.parametrize("reclaimable", [None, 0])
+def test_admission_still_refuses_memory_that_is_really_in_use(reclaimable):
+    decision = resource_policy.evaluate_admission(
+        resource_policy.model_load_requirement("medium"),
+        cache_filled_sample(cgroup_reclaimable_bytes=reclaimable),
+        host_reserve_bytes=4 * GIB,
+        require_cgroup=True,
+        now=0.0,
+    )
+
+    assert decision.admitted is False
+    assert decision.reasons == ("insufficient_host",)
+
+
+def test_disk_cache_at_the_cgroup_limit_is_not_headroom_pressure():
+    controller = PressureController(reserve_bytes=GIB)
+    full_of_cache = {
+        "cgroup_current_bytes": 8 * GIB - 300 * MIB,
+        "cgroup_reclaimable_bytes": 6 * GIB,
+    }
+
+    for second in range(3):
+        sample = healthy_sample(observed_at=float(second), **full_of_cache)
+        assert controller.observe(sample) == "normal"
+    assert controller.last_pressure_reasons == ()
+    assert controller.last_critical_reasons == ()
+
+
+@pytest.mark.parametrize("value", [True, -1, 1.5])
+def test_invalid_reclaimable_cache_telemetry_is_rejected(value):
+    with pytest.raises(ValueError, match="Cgroup reclaimable"):
+        resource_policy.evaluate_admission(
+            resource_policy.model_load_requirement("medium"),
+            healthy_sample(cgroup_reclaimable_bytes=value),
+            host_reserve_bytes=GIB,
+            now=0.0,
+        )
