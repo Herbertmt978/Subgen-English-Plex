@@ -127,3 +127,19 @@ def test_conversion_memory_is_checked_before_large_tensor_allocation(tmp_path,mo
         host_total_bytes=4*1024**3,host_available_bytes=1024**3))
     with pytest.raises(ValueError,match='Prepare this model on a larger machine'):
         p.check_conversion_capacity(checkpoint,with_cuda=True)
+
+
+@pytest.mark.parametrize('cache_gib,accepted', [(5, True), (None, False), (0, False)])
+def test_conversion_capacity_leaves_disk_cache_out_of_container_use(tmp_path, monkeypatch, cache_gib, accepted):
+    from subgen_core import resource_probes
+    checkpoint = tmp_path/'base.pt'
+    checkpoint.write_bytes(b'verified checkpoint')
+    gib = 1024**3
+    monkeypatch.setattr(resource_probes, 'read_pressure_sample', lambda: resource_probes.PressureSample(
+        host_available_bytes=20*gib, host_total_bytes=32*gib, cgroup_current_bytes=6*gib,
+        cgroup_limit_bytes=8*gib, cgroup_reclaimable_bytes=None if cache_gib is None else cache_gib*gib))
+    if accepted:
+        p.check_conversion_capacity(checkpoint, with_cuda=False)
+    else:
+        with pytest.raises(ValueError, match='spare RAM'):
+            p.check_conversion_capacity(checkpoint, with_cuda=False)

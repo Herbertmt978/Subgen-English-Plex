@@ -41,6 +41,13 @@ def calibration_audio(filename, chunk_seconds):
     return buffer.getvalue()
 
 
+def cgroup_growth_bytes(before, now):
+    """Return container growth without disk cache, as admission measures it."""
+    if before.cgroup_current_bytes is None or now.cgroup_current_bytes is None:
+        return 0
+    return now.cgroup_working_set_bytes-before.cgroup_working_set_bytes
+
+
 def calibrate(bundle_path, output, *, selector, model, audio_path, scratch,
               chunk_seconds=300, task='translate', threads=2, host_reserve_gib=None):
     output = Path(output)
@@ -107,8 +114,7 @@ def calibrate(bundle_path, output, *, selector, model, audio_path, scratch,
                 peaks['host'] = max(peaks['host'],before.host_available_bytes-host.host_available_bytes)
                 if os.name != 'nt' and (before.cgroup_current_bytes is None or host.cgroup_current_bytes is None):
                     raise ValueError('Container memory telemetry is unavailable')
-                if before.cgroup_current_bytes is not None and host.cgroup_current_bytes is not None:
-                    peaks['cgroup'] = max(peaks['cgroup'],host.cgroup_current_bytes-before.cgroup_current_bytes)
+                peaks['cgroup'] = max(peaks['cgroup'],cgroup_growth_bytes(before,host))
                 return current_key
             print(f'Calibration {index+1}/3: {model} on {selector}; emergency memory checks remain enabled',flush=True)
             try:

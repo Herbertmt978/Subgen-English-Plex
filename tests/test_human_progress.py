@@ -322,3 +322,20 @@ def test_human_text_cannot_inject_monitor_protocol_sentinels():
         "ENGLISH_AUDIO_MISMATCH",
     ):
         assert sentinel not in rendered
+
+
+def test_memory_snapshot_leaves_reclaimable_disk_cache_out_of_use():
+    snapshot = human_progress.build_memory_snapshot(
+        SimpleNamespace(
+            host_available_bytes=10 * GIB,
+            cgroup_current_bytes=6 * GIB,
+            cgroup_reclaimable_bytes=2 * GIB,
+            cgroup_limit_bytes=10 * GIB,
+        ),
+        SimpleNamespace(cgroup_limit_bytes=10 * GIB),
+        decision(),
+        2 * GIB,
+    )
+
+    assert snapshot.cgroup_current_bytes == 4 * GIB
+    assert snapshot.working_headroom_bytes == 5 * GIB

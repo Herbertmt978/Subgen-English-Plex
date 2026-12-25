@@ -2205,3 +2205,22 @@ def test_cli_with_injected_adapter_returns_profiled_json(tmp_path, monkeypatch, 
     assert result == 0
     assert adapter.validated_workload["policy"].chunk_minutes == 20
     assert '"catalog_version":2' in capsys.readouterr().out
+
+
+def test_profiler_measures_cgroup_use_without_disk_cache():
+    """A run may start with the cgroup full of cache, which its load replaces."""
+
+    adapter = SimpleNamespace(_expected_gpu_device=GPU)
+    before = replace(
+        healthy_admission().sample,
+        cgroup_current_bytes=12 * GIB,
+        cgroup_reclaimable_bytes=11 * GIB,
+    )
+    loaded = replace(before, cgroup_reclaimable_bytes=6 * GIB)
+
+    used = [
+        profiler.StableWhisperMeasurementAdapter._usage_from_sample(adapter, sample).cgroup_used_bytes
+        for sample in (before, loaded)
+    ]
+
+    assert used == [GIB, 6 * GIB]

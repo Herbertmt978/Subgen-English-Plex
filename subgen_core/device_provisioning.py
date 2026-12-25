@@ -144,7 +144,7 @@ def check_conversion_capacity(checkpoint, *, with_cuda):
     if sample.cgroup_limit_bytes is not None:
         if sample.cgroup_current_bytes is None:
             raise ValueError('Cannot read container RAM availability for model conversion')
-        available = min(available,sample.cgroup_limit_bytes-sample.cgroup_current_bytes-512*1024**2)
+        available = min(available,sample.cgroup_limit_bytes-sample.cgroup_working_set_bytes-512*1024**2)
     required = max(2*1024**3,Path(checkpoint).stat().st_size*(4 if with_cuda else 3))
     if available < required:
         raise ValueError(f'Model preparation needs about {required/1024**3:.1f} GiB of spare RAM; '

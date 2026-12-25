@@ -290,3 +290,92 @@ def test_probe_clock_rejects_huge_or_nonfinite_values_with_bounded_validation(
 def test_resource_owner_reexports_the_probe_sampling_surface():
     assert resource_policy.PressureSample is probes.PressureSample
     assert resource_policy.read_pressure_sample is probes.read_pressure_sample
+
+
+@pytest.mark.parametrize(
+    ("root", "values"),
+    [
+        (
+            "/v2",
+            {
+                "/v2/memory.max": str(8 * GIB),
+                "/v2/memory.current": str(4 * GIB),
+                "/v2/memory.stat": (
+                    f"anon {GIB}\nfile {3 * GIB}\n"
+                    f"inactive_file {2 * GIB}\nactive_file {GIB}\n"
+                ),
+            },
+        ),
+        # A second read, such as a model reload, moves every page to active.
+        (
+            "/v2",
+            {
+                "/v2/memory.max": str(8 * GIB),
+                "/v2/memory.current": str(4 * GIB),
+                "/v2/memory.stat": f"inactive_file 0\nactive_file {3 * GIB}\n",
+            },
+        ),
+        (
+            "/missing",
+            {
+                "/v1/memory.limit_in_bytes": str(8 * GIB),
+                "/v1/memory.usage_in_bytes": str(4 * GIB),
+                "/v1/memory.stat": (
+                    "inactive_file 7\nactive_file 7\n"
+                    f"total_inactive_file {2 * GIB}\ntotal_active_file {GIB}\n"
+                ),
+            },
+        ),
+    ],
+)
+def test_reclaimable_disk_cache_is_reported_apart_from_cgroup_use(root, values):
+    sample = probes.read_pressure_sample(
+        read_text=mapping_reader(values),
+        clock=lambda: 1.0,
+        platform_memory_reader=lambda: (GIB, 8 * GIB),
+        cgroup_v2_root=root,
+        cgroup_v1_roots=("/v1",),
+    )
+
+    assert sample.cgroup_current_bytes == 4 * GIB
+    assert sample.cgroup_reclaimable_bytes == 3 * GIB
+    assert sample.cgroup_working_set_bytes == GIB
+
+
+@pytest.mark.parametrize(
+    "stat", [None, "", "inactive_file 7\n", "active_file 7\ninactive_file x\n"]
+)
+def test_incomplete_cache_figures_leave_all_cgroup_use_counted(stat):
+    values = {"/v2/memory.max": str(8 * GIB), "/v2/memory.current": str(4 * GIB)}
+    if stat is not None:
+        values["/v2/memory.stat"] = stat
+    sample = probes.read_pressure_sample(
+        read_text=mapping_reader(values),
+        clock=lambda: 1.0,
+        platform_memory_reader=lambda: (GIB, 8 * GIB),
+        cgroup_v2_root="/v2",
+        cgroup_v1_roots=(),
+    )
+
+    assert sample.cgroup_reclaimable_bytes is None
+    assert sample.cgroup_working_set_bytes == 4 * GIB
+
+
+@pytest.mark.parametrize(
+    ("current", "reclaimable", "working_set"),
+    [
+        (None, GIB, None),
+        (4 * GIB, None, 4 * GIB),
+        (4 * GIB, 0, 4 * GIB),
+        # The two files are read moments apart, so cache can briefly exceed use.
+        (GIB, 2 * GIB, 0),
+    ],
+)
+def test_working_set_treats_unknown_cache_as_use_and_never_goes_negative(
+    current, reclaimable, working_set
+):
+    sample = probes.PressureSample(
+        cgroup_current_bytes=current, cgroup_reclaimable_bytes=reclaimable
+    )
+
+    assert sample.cgroup_working_set_bytes == working_set

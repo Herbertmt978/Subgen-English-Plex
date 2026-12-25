@@ -325,6 +325,19 @@ def _optional_bytes(
     return None if value is None else _require_bytes(value, name, positive=positive)
 
 
+def _cgroup_working_set(sample: PressureSample) -> Optional[int]:
+    """Return validated cgroup use without cache the kernel can reclaim.
+
+    Reading models and media fills the cgroup with disk cache. Nothing evicts
+    it while the cgroup is below its limit, so counting it as use can hold
+    recovery closed for ever on an otherwise idle service.
+    """
+
+    _optional_bytes(sample.cgroup_current_bytes, "Cgroup current")
+    _optional_bytes(sample.cgroup_reclaimable_bytes, "Cgroup reclaimable")
+    return sample.cgroup_working_set_bytes
+
+
 def _require_time(value: object, name: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{name} must be a finite non-negative number")
@@ -1240,7 +1253,7 @@ def evaluate_admission(
         and host_total is not None
         and host_available > host_total
     )
-    cgroup_current = _optional_bytes(sample.cgroup_current_bytes, "Cgroup current")
+    cgroup_current = _cgroup_working_set(sample)
     cgroup_limit = _optional_bytes(sample.cgroup_limit_bytes, "Cgroup limit")
     gpu_total = _optional_bytes(sample.gpu_total_bytes, "GPU total", positive=True)
     gpu_free = _optional_bytes(sample.gpu_free_bytes, "GPU free")
@@ -2184,13 +2197,11 @@ class PressureController:
 
         floor = cgroup_headroom_floor(sample.cgroup_limit_bytes)
         headroom = None
-        if (
-            sample.cgroup_limit_bytes is not None
-            and sample.cgroup_current_bytes is not None
-        ):
-            headroom = _require_bytes(
-                sample.cgroup_limit_bytes, "Cgroup limit"
-            ) - _require_bytes(sample.cgroup_current_bytes, "Cgroup current")
+        working_set = _cgroup_working_set(sample)
+        if sample.cgroup_limit_bytes is not None and working_set is not None:
+            headroom = (
+                _require_bytes(sample.cgroup_limit_bytes, "Cgroup limit") - working_set
+            )
         if floor is not None and headroom is not None:
             if headroom < floor:
                 pressure.append("cgroup_headroom")

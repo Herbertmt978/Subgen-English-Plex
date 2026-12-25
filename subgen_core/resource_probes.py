@@ -83,6 +83,9 @@ class PressureSample:
     host_total_bytes: Optional[int] = None
     cgroup_current_bytes: Optional[int] = None
     cgroup_limit_bytes: Optional[int] = None
+    # Disk cache charged to this cgroup. The kernel reclaims it on demand, so
+    # policy must not treat it as memory Subgen is holding.
+    cgroup_reclaimable_bytes: Optional[int] = None
     psi_some_avg10: Optional[float] = None
     psi_full_avg10: Optional[float] = None
     cgroup_oom_events: Optional[int] = None
@@ -100,6 +103,17 @@ class PressureSample:
     @property
     def timestamp(self) -> Optional[float]:
         return self.observed_at
+
+    @property
+    def cgroup_working_set_bytes(self) -> Optional[int]:
+        """Return cgroup use without cache the kernel can reclaim on demand.
+
+        Unknown cache is counted as use, which stays conservative.
+        """
+
+        if self.cgroup_current_bytes is None or not self.cgroup_reclaimable_bytes:
+            return self.cgroup_current_bytes
+        return max(0, self.cgroup_current_bytes - self.cgroup_reclaimable_bytes)
 
 
 def read_text(path: Union[str, os.PathLike[str]]) -> str:
@@ -279,6 +293,23 @@ def _validated_time(value: object) -> float:
     return parsed
 
 
+def _reclaimable_cache_bytes(raw: Optional[str], prefix: str = "") -> Optional[int]:
+    """Return the file cache in ``memory.stat``, or ``None`` when incomplete.
+
+    Both lists count. A page moves to the active list on its second read, such
+    as when a model is reloaded, and nothing moves it back below the limit.
+    Host ``MemAvailable`` treats both lists as available too. Shared memory and
+    tmpfs are in neither figure, so they stay counted as use.
+    """
+
+    values = _parse_key_values(raw)
+    active = values.get(f"{prefix}active_file")
+    inactive = values.get(f"{prefix}inactive_file")
+    if active is None or inactive is None:
+        return None
+    return active + inactive
+
+
 def read_pressure_sample(
     *,
     read_text: Callable[[Union[str, os.PathLike[str]]], str] = read_text,
@@ -309,6 +340,9 @@ def read_pressure_sample(
     v2_root = Path(cgroup_v2_root)
     v2_limit_raw = read_optional(read_text, v2_root / "memory.max")
     v2_current_raw = read_optional(read_text, v2_root / "memory.current")
+    cgroup_reclaimable = _reclaimable_cache_bytes(
+        read_optional(read_text, v2_root / "memory.stat")
+    )
     cgroup_limit = parse_finite_cgroup_limit(v2_limit_raw)
     cgroup_current = (
         _parse_bounded_int(v2_current_raw.strip(), allow_zero=True)
@@ -325,6 +359,9 @@ def read_pressure_sample(
             current_raw = read_optional(read_text, root / "memory.usage_in_bytes")
             if limit_raw is None and current_raw is None:
                 continue
+            cgroup_reclaimable = _reclaimable_cache_bytes(
+                read_optional(read_text, root / "memory.stat"), "total_"
+            )
             cgroup_limit = parse_finite_cgroup_limit(limit_raw)
             cgroup_current = (
                 _parse_bounded_int(current_raw.strip(), allow_zero=True)
@@ -381,6 +418,7 @@ def read_pressure_sample(
         host_total_bytes=host_total,
         cgroup_current_bytes=cgroup_current,
         cgroup_limit_bytes=cgroup_limit,
+        cgroup_reclaimable_bytes=cgroup_reclaimable,
         psi_some_avg10=_maximum_known(host_psi[0], cgroup_psi[0]),
         psi_full_avg10=_maximum_known(host_psi[1], cgroup_psi[1]),
         cgroup_oom_events=events.get("oom"),
