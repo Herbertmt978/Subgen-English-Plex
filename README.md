@@ -24,8 +24,9 @@ or run it independently with a local folder.
 The packaged Linux Docker setup is the recommended starting point. It processes
 long files in bounded sections, selects one model for the whole file and yields
 memory under pressure. An optional Linux Vulkan image and portable Windows
-package support further hardware choices. See the [v0.5 release notes](docs/RELEASE_NOTES_0.5.0.md)
-for tested configurations, results and limits; hardware outside that evidence
+package support further hardware choices. See
+[what changed in v0.5.1](docs/RELEASE_NOTES_0.5.1.md) and the
+[v0.5 release notes](docs/RELEASE_NOTES_0.5.0.md) for tested configurations, results and limits; hardware outside that evidence
 has not been qualified.
 
 | Need | Start here |
@@ -130,7 +131,7 @@ curl --fail --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:9000
 ```
 
 The status endpoint proves HTTP readiness. It reports the stable overlaid
-runtime version `2026.07.1`; the project, image, and release version is `0.5.0`.
+runtime version `2026.07.1`; the project, image, and release version is `0.5.1`.
 The first subtitle job also downloads the selected model, so follow the worker
 before judging the result:
 
@@ -155,7 +156,7 @@ Use the source compose file when you want the local executable facade, language 
 docker compose up -d --build
 ```
 
-Use `docker-compose.ghcr.yml` for the simpler packaged install. Packaged profiles default to this release's `v0.5.0` image instead of a moving `latest` tag; `SUBGEN_IMAGE` is available for a deliberate tag or digest override. Both use the same v0.5 resource defaults from `.env`.
+Use `docker-compose.ghcr.yml` for the simpler packaged install. Packaged profiles default to this release's `v0.5.1` image instead of a moving `latest` tag; `SUBGEN_IMAGE` is available for a deliberate tag or digest override. Both use the same v0.5 resource defaults from `.env`.
 
 </details>
 
@@ -413,7 +414,7 @@ identity components with `docker image inspect` immediately before every
 profiler and every overlay-enabled automatic runtime start. A tag or registry
 manifest digest alone is insufficient.
 
-Both packaged Compose files use this repository's v0.5.0 GHCR image. The Docker
+Both packaged Compose files use this repository's v0.5.1 GHCR image. The Docker
 build and source profile retain the immutable upstream Subgen 2026.06.6 base
 digest with this repository's stable 2026.07.1 runtime override. The packaged
 image includes the profiler and complete `subgen_core`; the source profile
@@ -435,9 +436,8 @@ For this project's purpose, stay with multilingual `small`, `medium`, or `large-
 ### Frigate deployment boundary
 
 Ashby's Frigate-hosted Subgen is an operator-specific deployment on a shared
-RTX 3090. It is not the public hardware recommendation and is not live on
-v0.5.0 yet. Frigate and, when explicitly monitored, Ollama remain higher
-priority; Subgen never starts, stops, reconfigures, or coordinates either
+RTX 3090. It is not the public hardware recommendation. Frigate and, when
+explicitly monitored, Ollama remain higher priority; Subgen never starts, stops, reconfigures, or coordinates either
 service.
 
 That priority is operational, not CUDA preemption. The Subgen runtime never
@@ -468,7 +468,8 @@ corrected before release. Keep the preserved rollback until deployment is verifi
 Its intended first-failure policy sets `AUTO_DELETE_INVALID_MEDIA=true` and the
 legacy alias false only after an isolated disposable proof. Deletion remains
 monitor-only; repair stays inactive/report-only. The Plex-hosted Subgen instance
-is retired. Public rollback restores v0.4.1, while this Frigate deployment has a
+is retired. Public rollback restores the release you upgraded
+from, while this Frigate deployment has a
 separate preserved v0.3.0 Compose/config, model cache, state, and OCI-identity
 rollback.
 

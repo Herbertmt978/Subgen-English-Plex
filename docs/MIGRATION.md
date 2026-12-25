@@ -1,5 +1,26 @@
 # Migration guide
 
+## Upgrading from 0.5.0 to 0.5.1
+
+Version 0.5.1 corrects how Subgen reads memory. It needs no new settings, no
+state change and no new model download.
+
+1. Back up `.env` and the active Compose/overlay files, and record the image tag
+   or digest you are running now.
+2. Change `SUBGEN_IMAGE` if you set it yourself. If it is blank or unset, the
+   v0.5.1 Compose files already name the new image. Do the same for
+   `SUBGEN_VULKAN_IMAGE` on the Vulkan profile.
+3. Follow [Upgrade](./INSTALL.md#upgrade) with the same base file and overlays
+   you use today, then check `/status`.
+
+An exact ModelEnvelope belongs to the image it was measured on. If you use one,
+run the profiler again on v0.5.1. Until then Subgen uses its ordinary
+conservative figures. The Windows native package hasn't changed; keep the
+v0.5.0 one.
+
+To go back, restore the v0.5.0 image and Compose files. Subtitles, failure
+markers and the model cache work with both versions.
+
 ## Upgrading from 0.4.1 to 0.5.0
 
 Version 0.5.0 adds automatic resource/model admission, exact-runtime
