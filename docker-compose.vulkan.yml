@@ -3,7 +3,7 @@ services:
     extends:
       file: docker-compose.ghcr.yml
       service: subgen
-    image: ${SUBGEN_VULKAN_IMAGE:-ghcr.io/herbertmt978/subgen-english-plex:v0.5.0-vulkan}
+    image: ${SUBGEN_VULKAN_IMAGE:-ghcr.io/herbertmt978/subgen-english-plex:v0.5.1-vulkan}
     build:
       context: .
       target: vulkan

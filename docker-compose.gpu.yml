@@ -4,7 +4,7 @@ services:
       file: .subgen-capacity.yml
       service: subgen-capacity
     container_name: subgen
-    image: ${SUBGEN_IMAGE:-ghcr.io/herbertmt978/subgen-english-plex:v0.5.0}
+    image: ${SUBGEN_IMAGE:-ghcr.io/herbertmt978/subgen-english-plex:v0.5.1}
     restart: unless-stopped
     pids_limit: 512
     cpus: ${SUBGEN_CPU_LIMIT:-4.0}

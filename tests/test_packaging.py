@@ -13,7 +13,7 @@ UPSTREAM_RUNTIME_IMAGE = (
     "mccloud/subgen@sha256:"
     "128a16bae4f6296fbddd95be3ff47a1c10815fdac6489a66e0b022f2b98c9076"
 )
-PREVIOUS_RELEASE = "0.4.1"
+PREVIOUS_RELEASE = "0.5.0"
 STABLE_RUNTIME_STATUS_VERSION = "2026.07.1"
 RELEASE_H2_HEADINGS = (
     "Why this release exists",
@@ -517,8 +517,8 @@ def test_github_workflows_are_manual_only(workflow_path):
     assert triggers == ["workflow_dispatch:"]
 
 
-def test_release_version_is_0_5_0():
-    assert (ROOT / "VERSION").read_text(encoding="utf-8").strip() == "0.5.0"
+def test_release_version_is_0_5_1():
+    assert (ROOT / "VERSION").read_text(encoding="utf-8").strip() == "0.5.1"
 
 
 @pytest.mark.parametrize("path", ["README.md", "docs/CONFIGURATION.md"])
@@ -740,7 +740,7 @@ def test_upgrade_preserves_selected_base_and_active_overlays():
     upgrade = _markdown_exact_section(install, "Upgrade")
 
     assert "git fetch --tags --prune origin" in upgrade
-    assert "git switch --detach v0.5.0" in upgrade
+    assert "git switch --detach v0.5.1" in upgrade
     assert "compose_args=(-f docker-compose.ghcr.yml)" in upgrade
     assert "compose_args=(-f docker-compose.gpu.yml)" in upgrade
     assert "compose_args=(-f docker-compose.yml)" in upgrade

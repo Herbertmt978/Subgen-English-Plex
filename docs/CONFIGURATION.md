@@ -76,7 +76,7 @@ task/language/regrouping contract, not every upstream decoder option.
 | `MQTT_INVENTORY_ENABLED` | `False` | Keeps optional Home Assistant inventory reporting disabled until a broker is configured. |
 | `MQTT_INVENTORY_SCAN_TIMEOUT_SECONDS` | `21600` | Opens the decode barrier after six hours if a startup inventory cannot finish; transcription continues with the scan marked incomplete. |
 | `SUBGEN_BIND_ADDRESS` | `127.0.0.1` | Does not expose the HTTP service to the LAN by default. |
-| `SUBGEN_IMAGE` | release tag `v0.5.0` | Keeps packaged CPU/GPU deployments on the documented release; blank uses the default. |
+| `SUBGEN_IMAGE` | release tag `v0.5.1` | Keeps packaged CPU/GPU deployments on the documented release; blank uses the default. |
 | `AUTO_MARK_MIN_FAILURES` | `1` | Mark and skip the first qualifying exact-generation terminal failure. |
 | `AUTO_DELETE_INVALID_MEDIA` | `false` | Canonical deletion opt-in remains off. |
 | `AUTO_DELETE_FAILED_FILES` | `false` | Deprecated alias, narrowed to invalid-media-only deletion. |

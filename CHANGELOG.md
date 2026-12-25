@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-25
+
+A correction to memory readings: Subgen could wait for hours after a pause, or
+pause because of its own loading. No settings need changing. See the
+[release notes](docs/RELEASE_NOTES_0.5.1.md).
+
 ### Fixed
 
 - Disk cache no longer keeps Subgen waiting after it yields to memory pressure.
@@ -16,6 +22,12 @@ All notable changes to this project are documented here.
   Linux compacted memory to build those pages and Subgen waited, which raised
   the container's own memory-pressure reading and made Subgen yield to itself.
   See `NUMPY_MADVISE_HUGEPAGE` in the configuration guide.
+
+### Known issue
+
+- `docker build --target vulkan` fails for this release and v0.5.0 because the
+  pinned Vulkan SDK 1.3.296.0 is no longer offered for download. The published
+  `v0.5.1-vulkan` image reuses the unchanged native programs from v0.5.0.
 
 ## [0.5.0] - 2026-09-06
 
@@ -217,7 +229,8 @@ for the plain-language before/after comparison and current evidence table.
 
 - Initial public release.
 
-[Unreleased]: https://github.com/Herbertmt978/Subgen-English-Plex/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Herbertmt978/Subgen-English-Plex/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/Herbertmt978/Subgen-English-Plex/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Herbertmt978/Subgen-English-Plex/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/Herbertmt978/Subgen-English-Plex/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Herbertmt978/Subgen-English-Plex/compare/v0.3.0...v0.4.0

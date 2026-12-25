@@ -16,13 +16,17 @@ An explicit model choice never silently falls back to a smaller model.
 
 ### Linux Docker
 
-Build the optional image on the machine where you normally build containers:
+Pull the published image:
 
 ```bash
-docker build --target vulkan -t subgen-english-plex:v0.5.0-vulkan .
+docker pull ghcr.io/herbertmt978/subgen-english-plex:v0.5.1-vulkan
 ```
 
-This target includes the native worker, matching libraries, Mesa Vulkan
+Building this image from source doesn't work at present. The Dockerfile downloads
+Vulkan SDK 1.3.296.0, which LunarG no longer offers, so
+`docker build --target vulkan .` stops at that step. The plain build isn't affected.
+
+The image includes the native worker, matching libraries, Mesa Vulkan
 drivers and model-preparation tools. A plain build still produces the usual
 CPU/CUDA image. You do not need the Vulkan SDK inside the running container.
 The host needs a working graphics driver and a render node such as
@@ -36,7 +40,7 @@ model that your machine can accommodate, such as `large-v3`.
 mkdir -p selected-models
 docker run --rm --user "$(id -u):$(id -g)" \
   -v "$PWD/selected-models:/selected-models" \
-  --entrypoint python3 subgen-english-plex:v0.5.0-vulkan \
+  --entrypoint python3 ghcr.io/herbertmt978/subgen-english-plex:v0.5.1-vulkan \
   -m subgen_core.device_provisioning --model base \
   --output /selected-models/installed
 ```
@@ -61,15 +65,15 @@ Check the visible GPUs before choosing an index:
 ```bash
 docker run --rm --device /dev/dri/renderD128 \
   --entrypoint /opt/subgen-vulkan/subgen-vulkan-probe \
-  subgen-english-plex:v0.5.0-vulkan
+  ghcr.io/herbertmt978/subgen-english-plex:v0.5.1-vulkan
 ```
 
 Set `SUBGEN_DEVICES=vulkan:0` and your model choice in `.env`. Run
 `python3 configure_capacity.py` as described in the installation guide, then:
 
 ```bash
-SUBGEN_VULKAN_IMAGE=subgen-english-plex:v0.5.0-vulkan \
-  docker compose -f docker-compose.vulkan.yml up -d
+docker compose -f docker-compose.vulkan.yml pull
+docker compose -f docker-compose.vulkan.yml up -d
 ```
 
 The Vulkan Compose profile inherits the usual library, monitoring and memory
@@ -84,7 +88,9 @@ Do not assume Docker Desktop exposes a Windows integrated GPU through Linux
 
 Use 64-bit Python 3.12 or later and FFmpeg/FFprobe on PATH. Extract the matching
 Windows x64 native package into a permanent folder, not a temporary download
-directory. It contains Release builds of the worker and backend libraries.
+directory. Version 0.5.1 uses the unchanged
+[v0.5.0 package](https://github.com/Herbertmt978/Subgen-English-Plex/releases/tag/v0.5.0).
+It contains Release builds of the worker and backend libraries.
 You need the normal Microsoft Visual C++ x64 Redistributable and a working
 Vulkan graphics driver, not Visual Studio or developer-only Debug DLLs.
 

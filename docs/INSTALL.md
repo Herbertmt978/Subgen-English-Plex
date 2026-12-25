@@ -23,7 +23,7 @@ the public profiles use conservative fallback ceilings. Read the
 [hardware guide](../README.md#model-and-hardware-guide) before fixing a model.
 
 The packaged profiles need no source-code mounts and default to the
-release-tagged `v0.5.0` image. Set `SUBGEN_IMAGE` only when deliberately testing
+release-tagged `v0.5.1` image. Set `SUBGEN_IMAGE` only when deliberately testing
 another release tag or immutable digest. The source profile mounts every Python
 component, including the isolated profiler and `subgen_core`, explicitly and
 read-only so a checkout updates the complete modular runtime together.
@@ -236,7 +236,7 @@ docker logs --tail 100 subgen
 
 The status response reports the stable overlaid runtime version `2026.07.1`.
 That is intentionally distinct from the project, image, and release version
-`0.5.0`. The first job downloads the selected model into
+`0.5.1`. The first job downloads the selected model into
 `SUBGEN_MODEL_PATH`; do not treat that initial delay as a hang unless the logs
 stop changing or show an error.
 
@@ -534,11 +534,12 @@ private policy, expected SHA-256, installed unit, enabled/active state, and the
 exact Frigate config identity. Review the
 [v0.4.1 to v0.5.0 migration](./MIGRATION.md#upgrading-from-041-to-050), prepare
 the opt-in exact read-only overlay only if applicable, and leave deletion off
-through a disposable smoke.
+through a disposable smoke. An installation already on v0.5.0 only needs the
+[v0.5.0 to v0.5.1 steps](./MIGRATION.md#upgrading-from-050-to-051).
 
 ```bash
 git fetch --tags --prune origin
-git switch --detach v0.5.0
+git switch --detach v0.5.1
 
  # Keep the base used by this installation. This example is packaged CPU.
 compose_args=(-f docker-compose.ghcr.yml)
@@ -562,7 +563,8 @@ before recreating Subgen.
 
 For predictable production deployments, use the release tag or an immutable
 digest instead of an unreviewed branch and read [CHANGELOG.md](../CHANGELOG.md)
-before upgrading. Public rollback restores v0.4.1 with deletion disabled. The
+before upgrading. Public rollback restores the release you
+upgraded from (v0.5.0 or v0.4.1) with deletion disabled. The
 preserved Frigate v0.3.0 Compose/config, cache, state, and OCI identity form a
 separate deployment-specific rollback and are not interchangeable with the
 public path.
