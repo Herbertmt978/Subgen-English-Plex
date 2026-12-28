@@ -564,10 +564,7 @@ before recreating Subgen.
 For predictable production deployments, use the release tag or an immutable
 digest instead of an unreviewed branch and read [CHANGELOG.md](../CHANGELOG.md)
 before upgrading. Public rollback restores the release you
-upgraded from (v0.5.0 or v0.4.1) with deletion disabled. The
-preserved Frigate v0.3.0 Compose/config, cache, state, and OCI identity form a
-separate deployment-specific rollback and are not interchangeable with the
-public path.
+upgraded from (v0.5.0 or v0.4.1) with deletion disabled.
 
 ## Stop or uninstall
 

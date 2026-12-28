@@ -68,7 +68,7 @@ requires a positive audited GPU reserve.
 
 For a shared accelerator, optionally consume one owner-only host priority file.
 An unset path preserves public memory-only behavior; setting an absolute path
-makes the signal required and stale-fail-closed. A separate Frigate host service
+makes the signal required and stale-fail-closed. A separate shared-GPU host service
 always owns Frigate evaluation and may also own Ollama evaluation when its
 loopback origin is explicitly configured. It atomically writes only a coarse
 boot-bound monotonic `clear|neutral|asserted` observation. The resource probe
@@ -137,7 +137,7 @@ legacy `delete` input is requested.
   increasing producer source generations, not repeated heartbeat polls.
 - Public rollback is v0.4.1 with deletion disabled. The operator-specific
   Frigate rollback is its preserved v0.3.0 config/cache/OCI identity and is not
-  interchangeable with the public path. Plex-hosted Subgen remains retired.
+  interchangeable with the public path. Former Subgen remains retired.
 
 ## Consequences
 
@@ -147,8 +147,8 @@ legacy `delete` input is requested.
   priority work is preferred to speculative admission.
 - A configured priority producer that dies or becomes stale also pauses Subgen
   indefinitely. The callback cannot preempt an already-running CUDA kernel, so
-  simulator and Frigate gates must prove bounded safe-boundary reaction.
-- Ashby's private Frigate producer uses an evidence-bound detection-load policy;
+  test host and Frigate gates must prove bounded safe-boundary reaction.
+- The operator's private Frigate producer uses an evidence-bound detection-load policy;
   its 80-FPS predictor is not a public or universal Frigate threshold. Version,
   topology, camera-map, configuration, or policy drift fails closed.
 - Source and packaged deployments carry the profiler at the same fixed path,
@@ -160,13 +160,13 @@ legacy `delete` input is requested.
 ## Evidence required before acceptance
 
 This ADR remains proposed until Task 11C acceptance. Acceptance requires the complete
-Task 11 evidence: focused and full local tests, Linux/simulator package parity,
+Task 11 evidence: focused and full local tests, Linux/test host package parity,
 real constrained 4/6/9 GiB inference and pressure smokes, exact-image
 ModelEnvelope and OCI-identity continuity, conservative deletion proofs, and
 the isolated Frigate candidate gate with a positive audited GPU reserve, a
 fresh required priority signal, one causally bound real busy/degraded assertion-
 to-unload-to-reload proof, and then a separate uninterrupted 900-second clear-
-signal shared-health pass under VM 902's generated 17 GiB hard/no-swap runtime
+signal shared-health pass under the shared-GPU host's generated 17 GiB hard/no-swap runtime
 boundary.
 An unavailable/fail-closed episode cannot satisfy the cooperative-yield proof,
 and asserted time cannot count toward the 900 seconds. All pre-amendment image/

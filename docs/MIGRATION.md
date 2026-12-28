@@ -209,8 +209,7 @@ generation and self-unblocks.
 
 The public rollback path restores the backed-up v0.4.1 image/Compose,
 configuration, systemd units, and monitor state with deletion disabled. Preserve
-v0.5.0 marker and event evidence; v0.4.1 ignores fields it does not own. Do not
-use a deployment-specific Frigate v0.3.0 backup as the public rollback.
+v0.5.0 marker and event evidence; v0.4.1 ignores fields it does not own.
 
 ## Upgrading from 0.3.0 to 0.4.0
 
@@ -263,42 +262,3 @@ coordination.
 9. Remove old service/timer definitions only after the replacement services and a stability window pass.
 
 Do not copy empty skip markers or `.subgen.repair.json` sidecars into the new design. They are not inputs to the successor. Keep the old repository history available until the released successor has been deployed and verified; archival is safer than deletion.
-
-## Ashby's Frigate deployment boundary
-
-This is not a public default and is not changed merely by completing the public
-v0.5.0 migration. The deployment shares an RTX 3090 with Frigate. Ollama is
-intentionally stopped and its optional priority origin is therefore blank;
-when Ollama is later enabled as a monitored source, it also remains higher
-priority. Subgen never stops, reconfigures, or coordinates either service's
-lifecycle. Plex-hosted Subgen remains retired.
-
-That priority is an operating rule rather than CUDA preemption. The Subgen
-runtime never reads Frigate or Ollama directly. Its separate low-priority host
-producer evaluates their exact loopback health and the policy-bound NVIDIA
-identity, then publishes only a coarse owner-only signal. Subgen can yield
-host/cgroup/GPU memory at safe callbacks, but it cannot interrupt an
-already-running CUDA kernel. The five-minute Frigate policy shortens the work
-between those boundaries without guaranteeing zero camera impact.
-
-The candidate gate combines the GPU base with the supplied ModelEnvelope
-overlay and uses `WHISPER_MODEL=auto`, `SEGMENTATION_CHUNK_MINUTES=5`, startup
-scanning on, the exact read-only catalog and identity artifacts, and a positive
-audited `GPU_MEMORY_RESERVE_GIB`; `GPU_MEMORY_RESERVE_GIB=auto` is prohibited
-for that shared-CUDA reserve. This five-minute setting is Frigate-only and
-evidence-bound. Public profiles remain `auto`, and the profiler catalog must be
-created with the same five-minute policy used by the candidate and production
-runtime.
-VM 902's 20 GiB guaranteed balloon floor generates a 17 GiB hard/no-extra-swap
-Subgen boundary, which has production authority only after the new exact
-candidate passes the constrained shared-host gate. Earlier 10/12 GiB evidence
-belongs to the superseded runtime and has no release authority. The local
-first-failure policy may set
-`AUTO_DELETE_INVALID_MEDIA=true` with threshold one only for current dual-
-typed-invalid media; `AUTO_DELETE_FAILED_FILES=false` stays false, monitor is
-the sole deletion owner, and repair remains inactive/report-only.
-
-Rollback for that deployment restores its separately preserved v0.3.0
-Compose/config, model cache, operational state, and OCI identity. That rollback
-must be validated independently and must not be substituted for the public
-v0.4.1 rollback described above.

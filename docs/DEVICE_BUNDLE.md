@@ -231,7 +231,7 @@ explicitly requested model.
 
 For Docker Desktop, keep `SUBGEN_DEVICE_SCRATCH` on the container's Linux
 filesystem (for example `/tmp`) or a Linux Docker volume. Do not bind it to a
-Windows drive. In the simulator test, a Windows-mounted scratch directory
+Windows drive. In testing, a Windows-mounted scratch directory
 allowed inference but failed when the subtitle journal truncated an anonymous
 temporary file. That prevented the final subtitle from being written. Media
 and model files can still use their separate Windows mounts. Scratch space is

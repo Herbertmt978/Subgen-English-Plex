@@ -125,21 +125,18 @@ for the plain-language before/after comparison and current evidence table.
 - `AUTO_DELETE_INVALID_MEDIA` is the canonical opt-in. The deprecated `AUTO_DELETE_FAILED_FILES` alias remains accepted through 0.5.x but is narrowed to invalid-media-only deletion and warns once.
 - `SUBGEN_REPAIR_ACTION=delete` remains accepted but is always report/evidence-only. Legacy crash/untyped delete intents are policy-blocked and preserved; repair never deletes media or empty subtitle markers.
 - Packaged CPU/GPU profiles and project `VERSION` now use v0.5.0. The overlaid Subgen runtime status intentionally remains `2026.07.1`.
-- All automated tests and image builds run locally or on the idle simulator.
-  The exact candidate must then pass the isolated Frigate acceptance gate and
-  a continuous 72-hour private Frigate soak. No branch, tag, GitHub release, or
-  GHCR image is published before that soak passes; no GitHub Actions workflow
+- All automated tests and image builds run locally; no GitHub Actions workflow
   is dispatched.
 
 ### Compatibility and operations
 
 - `SEGMENTATION_ENABLED=False` preserves whole-file local processing while keeping admission, validation, markers, and pressure release/wait active. Uploaded `/asr` and OpenAI-compatible byte-buffer APIs remain unsegmented.
 - Invalid chunk, host-reserve, and GPU-reserve settings now reject startup with a configuration error.
-- Public rollback is v0.4.1 with deletion off. The planned Frigate deployment has a separate preserved v0.3.0 config/cache/OCI-identity rollback and remains gated on exact-image evidence plus a positive audited shared-GPU reserve.
-- Ashby's Frigate policy may opt into deletion only for an unchanged media
-  generation that both FFprobe and PyAV conclusively classify as invalid. It
-  retains valid silent media, inference and memory failures, and native crashes.
-- The Plex-hosted Subgen instance remains retired. v0.5.0 adds no Sonarr/Radarr API integration and does not coordinate the Ollama lifecycle.
+- Public rollback is v0.4.1 with deletion off. Sharing a GPU with Frigate requires exact-image evidence plus a positive audited shared-GPU reserve.
+- Opt-in deletion applies only to an unchanged media generation that both
+  FFprobe and PyAV conclusively classify as invalid. Valid silent media,
+  inference and memory failures, and native crashes are retained.
+- v0.5.0 adds no Sonarr/Radarr API integration and does not coordinate the Ollama lifecycle.
 
 ## [0.4.1] - 2026-08-30
 
@@ -164,7 +161,7 @@ for the plain-language before/after comparison and current evidence table.
 - Public marker creation and skipping default to the first qualifying failure; public media deletion remains disabled.
 - All file enqueue paths now check an exact-generation marker in the canonical media queue before AV/FFmpeg probing. Watchdog and direct-file scanner branches no longer pre-probe media.
 - Packaged CPU and GPU profiles default to `v0.4.0`.
-- GitHub test and image workflows are manual-only. Maintainers run tests and image builds locally or on the idle simulator PC to avoid hosted-runner usage.
+- GitHub test and image workflows are manual-only. Maintainers run tests and image builds locally to avoid hosted-runner usage.
 
 ### Fixed
 

@@ -48,17 +48,17 @@
 - Blocked on: none
 - Next step: Dispatch Task 2 implementer with base 52ceff9
 
-## Checkpoint Update - Frigate Deployment Amendment
+## Checkpoint Update - Shared-GPU Deployment Amendment
 
 - Current todo: Correct and independently re-review the Frigate/shared-GPU amendment
 - Active slice: Plan amendment before Task 2 finalization
 - Completed todos:
-- Retired the Plex-hosted Subgen container and monitor while preserving Compose, model cache, marker/state data, prior image, and a private recovery manifest
+- Retired the former Subgen container and monitor while preserving Compose, model cache, marker/state data, prior image, and a private recovery manifest
 - Verified Plex remained healthy with HTTP 200 and no Subgen process or port 9000 listener
 - Selected Frigate as the canonical deployment target and recorded the existing v0.3.0 rollback boundary
-- Unloaded an indefinitely pinned `qwen3:8b` model, increasing free RTX 3090 VRAM from about 11.1 GiB to about 17.4 GiB without deleting the model
-- Verified the post-balloon Frigate baseline at a 20 GiB floor: all 15 cameras live, Frigate and Subgen up with zero post-boot restarts, no loaded Ollama model, no disk errors, and about 7.5 GiB guest `MemAvailable`
-- Recorded about 18.1 GiB free RTX 3090 VRAM after reboot with Frigate and legacy Subgen resident, but no passive proof of maximum incremental higher-priority demand; live v0.5 deployment remains blocked pending that evidence
+- Unloaded an indefinitely pinned model, increasing free GPU VRAM from about 11.1 GiB to about 17.4 GiB without deleting the model
+- Verified the Frigate baseline: all cameras live, Frigate and Subgen up with zero post-boot restarts, no loaded Ollama model, no disk errors, and about 7.5 GiB guest `MemAvailable`
+- Recorded about 18.1 GiB free GPU VRAM after reboot with Frigate and legacy Subgen resident, but no passive proof of maximum incremental higher-priority demand; live v0.5 deployment remains blocked pending that evidence
 - Evidence refs:
 - plex-subgen-retirement
 - frigate-postboot-baseline
@@ -73,17 +73,17 @@
 - Active slice: Approved amended plan Task 2A
 - Completed todos:
 - Corrected and independently approved the Frigate/shared-GPU amendment after four review loops
-- Defined large-v3-first exact-image profiling, owner-only catalog/identity artifacts, fail-closed shared-CUDA admission, and the then-current 12 GiB profiling-only to 10 GiB production requalification boundary. This boundary was superseded on 2026-09-02: VM 902's 20 GiB guaranteed floor now generates a 17 GiB production cap.
+- Defined large-v3-first exact-image profiling, owner-only catalog/identity artifacts, fail-closed shared-CUDA admission, and the then-current 12 GiB profiling-only to 10 GiB production requalification boundary. This boundary was superseded on 2026-09-02: the shared-GPU host's 20 GiB guaranteed floor now generates a 17 GiB production cap.
 - Preserved public fallback behavior, Frigate v0.3.0 operational rollback, public v0.4.1 rollback, and Plex retirement
 - Evidence refs:
 - frigate-gpu-amendment-final-approval
-- Blocked on: none for local implementation; live Frigate deployment remains blocked until Task 11B proves the higher-priority GPU reserve
+- Blocked on: none for local implementation; live shared-GPU deployment remains blocked until Task 11B proves the higher-priority GPU reserve
 - Next step: Implement Task 2A without modifying the partial Task 2B files
 
 ## User Requirement - Human GitHub Release Notes
 
 - Task 8 must produce a human-written GitHub v0.5.0 release body rather than a generated commit list
-- It must clearly compare v0.4.0, v0.4.1, and v0.5.0; separate public defaults from the Frigate deployment; and explain upgrade, rollback, compatibility, and deletion safety in ordinary user language
+- It must clearly compare v0.4.0, v0.4.1, and v0.5.0; separate public defaults from the shared-GPU deployment; and explain upgrade, rollback, compatibility, and deletion safety in ordinary user language
 - Task 12 must publish the reviewed repository release-notes file without substituting generated text
 
 ## Checkpoint Update - Task 2 Review Corrections
@@ -124,7 +124,7 @@
 - task-2a-final-quality-review
 - Blocked on:
 - Task 2B exact-resolution provenance, canonical recovery-candidate retention, controller-state admission, distinct polling, PSI parsing, and bounded clock findings
-- Linux simulator execution of Task 2A's 22 POSIX filesystem/resolver tests remains a Task 10 release gate
+- Linux test host execution of Task 2A's 22 POSIX filesystem/resolver tests remains a Task 10 release gate
 - Next step: Freeze a corrected Task 2B snapshot, rerun focused local checks, and obtain fresh independent specification and quality approvals
 
 ## DriftCheckDraft
@@ -315,8 +315,8 @@
 - Scope status: Task 7 stayed inside failure marking, monitor deletion admission, legacy repair retirement, and their private persistence/logging boundaries
 - Compatibility status: Marker schema v1 and explicit public configuration compatibility are preserved; the legacy delete alias is accepted but deliberately narrowed and warned
 - Retirement status: Generic/crash monitor deletion and every repair-side deletion path are retired; old intents remain auditable rather than executable
-- Test status: Final Windows/local checks passed 125 focused and 1,023 full-suite tests; the simulator passed all 158 Linux Task 7 tests and 1,101 full-suite tests with one expected skip; both independent security reviews approved the final policy
-- Lifecycle status: The simulator was woken by this task, used with a dedicated Ubuntu venv, cleaned, shut down gracefully, and verified unreachable afterward; no GitHub-hosted runner was used
+- Test status: Final Windows/local checks passed 125 focused and 1,023 full-suite tests; the test host passed all 158 Linux Task 7 tests and 1,101 full-suite tests with one expected skip; both independent security reviews approved the final policy
+- Lifecycle status: The test host was woken by this task, used with a dedicated Ubuntu venv, cleaned, shut down gracefully, and verified unreachable afterward; no GitHub-hosted runner was used
 - Advisory decision: continue
 
 ## Checkpoint Update - Task 8 Complete
@@ -329,7 +329,7 @@
 - Added an opt-in long-syntax ModelEnvelope overlay that preserves the mode-0700 parent plus both mode-0600 leaves, refuses to create missing host paths, and composes cleanly with every base while ordinary bases retain genuine missing-evidence fallback
 - Published human-written repository release notes that lead with bounded long-file memory, compare v0.4.0/v0.4.1/v0.5.0, separate public and Frigate policy, and distinguish public v0.4.1 rollback from the preserved Frigate v0.3.0 rollback
 - Added typed validator evidence to the human-readable failure report without changing deletion authority or state schema
-- Kept ADR 0002 Proposed until the complete simulator and Frigate evidence gates pass
+- Kept ADR 0002 Proposed until the complete test host and Frigate evidence gates pass
 - Task 8 commit `70512f3` contains the reviewed packaging, configuration, documentation, release body, report evidence, tests, and proposed ADR
 - Evidence refs:
 - task-8-final-root-verification
@@ -350,8 +350,8 @@
 
 ## Checkpoint Update - Task 9 Complete
 
-- Current todo: Verify the exact committed candidate on the idle simulator in Task 10
-- Active slice: Plan Task 10 only; no GitHub-hosted runner, publication, or live Frigate deployment
+- Current todo: Verify the exact committed candidate on the idle test host in Task 10
+- Active slice: Plan Task 10 only; no GitHub-hosted runner, publication, or live shared-GPU deployment
 - Completed todos:
 - Ran the complete local Windows suite from a dedicated fixed-`D:` pytest base directory with global plugin autoload disabled and only the repository's required requests-mock plugin enabled
 - Passed 1,049 tests with 79 expected platform/dependency skips and one unchanged third-party Starlette deprecation warning
@@ -360,8 +360,8 @@
 - Passed the complete `origin/main...HEAD` whitespace check, reviewed the 64-file release diff and 25-commit feature history, and confirmed a clean worktree before recording this checkpoint
 - Evidence refs:
 - task-9-complete-local-verification
-- Blocked on: none for Task 10; the simulator must still prove Linux/POSIX, exact image packaging, installed stable-ts behavior, constrained inference, pressure recovery, and disposable media safety
-- Next step: Confirm simulator power/activity state, wake only if idle/offline, transfer an exact checksum-verified committed candidate, and run the Task 10 Linux/package gates
+- Blocked on: none for Task 10; the test host must still prove Linux/POSIX, exact image packaging, installed stable-ts behavior, constrained inference, pressure recovery, and disposable media safety
+- Next step: Confirm test host power/activity state, wake only if idle/offline, transfer an exact checksum-verified committed candidate, and run the Task 10 Linux/package gates
 
 ## DriftCheckDraft
 
@@ -373,7 +373,7 @@
 
 ## Checkpoint Update - Task 10 Complete
 
-- Current todo: Gate the exact candidate on the shared Frigate RTX 3090 after the existing v0.3 queue reaches a proven idle boundary
+- Current todo: Gate the exact candidate on the shared Frigate GPU after the existing v0.3 queue reaches a proven idle boundary
 - Active slice: Plan Task 11B only; no publication, production promotion, or Plex-host recreation
 - Completed todos:
 - Froze runtime source commit `4418b3c97296a04b311d29d9ce52abefef64e108` and built the exact linux/amd64 candidate with OCI configuration digest `sha256:d87f84add38521a195957a4b6469f2e30a81331680c4383d60ede8b2c2ca68ae`, platform manifest `sha256:9e557e124ca6994c4aa30af77301a75d31145e53ec17e6b18997969c67308b5b`, OCI index `sha256:61dc0b148599f7bdbb9f03118544288a327f1eb15155c68ccf6052b0f9d4c7bc`, and 19 ordered rootfs diff IDs
@@ -391,15 +391,15 @@
 - task-10-constrained-inference
 - task-10-disposable-media-safety
 - Blocked on: Frigate v0.3 is still draining its pre-existing scan queue; Task 11B must not interrupt it and must independently prove the conservative shared-GPU reserve, exact ModelEnvelope, real-Linux bind identity, and 15-minute camera/detector/embedding health gate
-- Superseded next step (2026-09-02): do not transfer or promote the older sealed candidate from this checkpoint. Freeze and verify the replacement commit after the staged-chunk lifetime correction, then run the 12 GiB profiler followed by an independent 17 GiB automatic Frigate gate derived from VM 902's 20 GiB guaranteed floor.
+- Superseded next step (2026-09-02): do not transfer or promote the older sealed candidate from this checkpoint. Freeze and verify the replacement commit after the staged-chunk lifetime correction, then run the 12 GiB profiler followed by an independent 17 GiB automatic Frigate gate derived from the shared-GPU host's 20 GiB guaranteed floor.
 
 ## DriftCheckDraft
 
-- Scope status: Task 10 used only the task-owned simulator, synthetic media, local Docker artifacts, and read-only Frigate queue observation; no GitHub-hosted runner or real library mutation was used
+- Scope status: Task 10 used only the task-owned test host, synthetic media, local Docker artifacts, and read-only Frigate queue observation; no GitHub-hosted runner or real library mutation was used
 - Compatibility status: Exact packaged behavior preserved HTTP status, installed callback propagation, adaptive chunk merge, atomic output, schema-v1 replacement semantics, and public deletion-off defaults
-- Retirement status: Plex-hosted Subgen remains retired; generic/crash deletion and repair deletion remain unavailable
-- Test status: Every local/simulator Task 10 gate passed; the real shared-CUDA reserve and real-Linux host/container identity proof remain correctly deferred to Task 11B
-- Lifecycle status: The simulator remains task-owned and awake only because the sealed image must still be transferred, published locally to GHCR after the gate, and pull-smoked; shutdown remains mandatory after final activity and task-marker checks
+- Retirement status: former Subgen remains retired; generic/crash deletion and repair deletion remain unavailable
+- Test status: Every local/test host Task 10 gate passed; the real shared-CUDA reserve and real-Linux host/container identity proof remain correctly deferred to Task 11B
+- Lifecycle status: The test host remains task-owned and awake only because the sealed image must still be transferred, published locally to GHCR after the gate, and pull-smoked; shutdown remains mandatory after final activity and task-marker checks
 - Advisory decision: continue
 
 ## Checkpoint Update - Task 11B Safe Handover and Rollback Ready
@@ -437,7 +437,7 @@
 - Passed 44 Windows tests with seven expected platform skips and 79 subtests, 51 direct WSL/Linux unit tests, Python bytecode compilation, bounded Ruff, and Ruff formatting
 - Obtained a fresh independent review with no remaining P0/P1 findings after the exact medium/30-run acceptance correction
 - Froze pre-commit file hashes: sampler `0d10f738d42686562f2000d47bd091e45474cbc9b1a8d52930f8a12eda6a8336`; sampler test `875bf2dc032d48be7ee1775844ed40842df403b47cf7863218a9f0ed3b1d9c96`
-- Detected that the simulator's `default` and `desktop-linux` contexts alias the same Docker Engine, rejected them as anonymous-pull isolation, installed Docker Engine 29.1.3 in the existing Ubuntu 24.04 WSL distro, and proved its local-unix-socket engine is active, empty, and distinct from Docker Desktop
+- Detected that the test host's `default` and `desktop-linux` contexts alias the same Docker Engine, rejected them as anonymous-pull isolation, installed Docker Engine 29.1.3 in the existing Ubuntu 24.04 WSL distro, and proved its local-unix-socket engine is active, empty, and distinct from Docker Desktop
 - Revalidated the exact stopped v0.3 rollback container and changed only its parked restart policy from `always` to `no`, preventing a Docker daemon restart from resurrecting it beside v0.5; the original policy was written owner-only for rollback and sealed at SHA-256 `fbd25cf5e8bb6f2278a526cda5b08bddca24ab1a59b95e7be45ef5ec03e5b5be`
 - Re-ran the complete local suite after the workstation restart: 1,102 tests passed with 86 expected skips and 79 subtests; bytecode compilation and all six Compose renderings also passed without GitHub Actions
 - Evidence refs:
@@ -453,7 +453,7 @@
 
 - Scope status: Sampler changes are owner-operated gate tooling only and are excluded from the frozen runtime image; no product/runtime source or live service changed
 - Compatibility status: Runtime commit `4418b3c97296a04b311d29d9ce52abefef64e108`, candidate OCI identity, public defaults, and deletion policy remain unchanged
-- Retirement status: Legacy Frigate v0.3 remains stopped with its import-tested rollback intact and a parked `restart=no` policy; its recorded original `always` policy may be restored only during verified deletion-off rollback. Plex-hosted Subgen remains retired
+- Retirement status: Legacy Frigate v0.3 remains stopped with its import-tested rollback intact and a parked `restart=no` policy; its recorded original `always` policy may be restored only during verified deletion-off rollback. Former Subgen remains retired
 - Test status: Windows and WSL sampler suites plus independent P0/P1 review passed after the 30-run correction; the separate anonymous engine passed active/empty/distinct-ID preflight but has not yet pulled the release candidate
 - Advisory decision: continue
 
@@ -501,10 +501,10 @@
 - Compatibility status: the public signal path remains unset; routes, queue,
   output, fixed-model, marker, and deletion boundaries remain unchanged
 - Retirement status: the stopped v0.3 rollback remains intact with
-  `restart=no`; Plex-hosted Subgen remains retired; all pre-amendment candidate
+  `restart=no`; former Subgen remains retired; all pre-amendment candidate
   authority is explicitly retired to diagnostic history
 - Test status: observer regression/static checks pass; amended product code has
-  not started and receives fresh focused/full/simulator evidence before any new
+  not started and receives fresh focused/full/test host evidence before any new
   image or candidate
 - Advisory decision: rewind to Task 11A and continue
 
@@ -517,11 +517,11 @@
   plan, checkpoint, and evidence) were modified; no product source was dirty
 - Live boundary: no v0.5 candidate is running; Frigate remains the protected
   higher-priority workload; Ollama is unloaded; the parked v0.3 rollback remains
-  stopped with `restart=no`; Plex-hosted Subgen remains absent
+  stopped with `restart=no`; former Subgen remains absent
 - TDD route: off/skipped under the recorded plan; every slice still receives
   focused regression tests, Linux parity, two-stage review, and coordinator
   verification before its scoped commit
-- Test placement: Windows/WSL and the approved simulator only; GitHub-hosted
+- Test placement: Windows/WSL and the approved test host only; GitHub-hosted
   runners remain prohibited
 
 ## Checkpoint Update - Task 11A source-generation and gate correction
@@ -608,7 +608,7 @@
 - Captured: `2026-09-01`
 - Current todo: commit the verified generic priority reader, controller,
   model-runtime, startup, status, tests, and aligned contract prose as one
-  cohesive source slice; then implement the distinct Frigate host producer,
+  cohesive source slice; then implement the distinct shared-GPU host producer,
   packaging, and revised gate tooling
 - Active slice: final commit-scope audit for the product-side Task 11A priority
   consumer; no candidate or legacy Subgen container is running on Frigate
@@ -654,7 +654,7 @@
   and canonical shared CUDA intentionally fails startup closed until the host
   signal is configured
 - Retirement status: the Frigate v0.3 rollback remains stopped with
-  `restart=no`; Plex-hosted Subgen remains retired; all pre-amendment candidate
+  `restart=no`; former Subgen remains retired; all pre-amendment candidate
   authority remains diagnostic history only
 - Test status: the exact working-tree consumer slice passed focused, integrated,
   full-suite, static, and independent P0/P1 review locally without GitHub-hosted
@@ -723,7 +723,7 @@
   schema, and deletion boundaries are unchanged; the public priority path is
   blank and all three base profiles have no signal bind
 - Retirement status: pre-amendment candidate/gate authority remains diagnostic
-  only; Frigate v0.3 rollback remains stopped and preserved; Plex-hosted Subgen
+  only; Frigate v0.3 rollback remains stopped and preserved; former Subgen
   remains retired; no old destructive path was restored
 - Test status: direct Windows/Linux, package, Compose, static, and independent
   review evidence passed without GitHub-hosted runners
@@ -793,10 +793,10 @@
 
 - Captured: `2026-09-02`
 - Current todo: freeze the cohesive runtime, gate, and publication commits,
-  then rebuild and exercise their exact candidate on the approved simulator
+  then rebuild and exercise their exact candidate on the approved test host
 - Active slice: local source, release-tool, documentation, and failure-
   injection verification only; GitHub refs/releases, GHCR release tags, the
-  Frigate host, the stopped v0.3 rollback, Plex retirement, and media remain
+  shared-GPU host, the stopped v0.3 rollback, Plex retirement, and media remain
   unchanged
 - Completed todos:
 - Bound retained GHCR create/CAS probe winners to their exact strong ETags and
@@ -840,12 +840,12 @@
 - Evidence refs:
 - task-12-publisher-final-local-verification
 - task-12-publisher-final-independent-review
-- Blocked on: cohesive commits and the fresh immutable simulator candidate,
+- Blocked on: cohesive commits and the fresh immutable test host candidate,
   ModelEnvelope profiles, exact Task 11B Frigate gate, publication capability
   probes, and controlled deployment; this local result does not authorize any
   remote or live mutation
 - Next step: inspect and commit only the intended logical slices, then check
-  simulator ownership/idle state and run the local image/cgroup/profile gates
+  test host ownership/idle state and run the local image/cgroup/profile gates
 
 ## DriftCheckDraft
 
@@ -863,13 +863,13 @@
   publication lock
 - Test status: final Windows and true POSIX/Linux complete suites, publication
   failure injection, static checks, and independent adversarial review pass
-- Advisory decision: continue to immutable local/simulator candidate creation;
+- Advisory decision: continue to immutable local/test host candidate creation;
   publication and live deployment remain blocked
 
 ## Checkpoint Update
 
 - Current todo: Run a new, never-reused Attempt 12 exact 6 GiB same-cgroup pressure gate with the frozen v0.5.0 candidate and reviewed v7 helper; if it passes, finish and validate the full 31-minute transcription.
-- Active slice: Only the approved simulator local gate is active. GitHub refs, tags, releases, runners, GHCR release tags, the live Frigate v0.3 Subgen deployment, the stopped Plex deployment, and real media deletion remain untouched.
+- Active slice: Only the approved test host local gate is active. GitHub refs, tags, releases, runners, GHCR release tags, the live Frigate v0.3 Subgen deployment, the stopped Plex deployment, and real media deletion remain untouched.
 - Completed todos:
 - Froze runtime commit 3bef1fe and candidate tag subgen-english-plex:v0.5.0-candidate-3bef1fe at image sha256:4296fc6af2b406264b06eb8f4a9f032a26147de4f6ae3638806f552001c6f6a7.
 - Passed the complete Linux application suite with 1,754 passed, 9 skipped, and 129 subtests, plus exact 4 GiB CPU transcription with 405 monotonic cues, 2,422,546,432-byte peak memory, no swap, OOM, or restart.
@@ -887,7 +887,7 @@
 
 ## DriftCheckDraft
 
-- Scope status: The active scope remains the frozen v0.5.0 candidate and approved simulator-only verification. No GitHub runner, public ref/release, registry release tag, live Frigate service, Plex service, or real media changed.
+- Scope status: The active scope remains the frozen v0.5.0 candidate and approved test-host-only verification. No GitHub runner, public ref/release, registry release tag, live Frigate service, Plex service, or real media changed.
 - Compatibility status: Public behavior remains highest-quality safe model selection when unset, adaptive 5-30 minute segmentation with bounded shrink/retry/regrowth, first-failure fingerprint markers by default, optional deletion only after both FFprobe and PyAV conclusively reject media, and dynamic yielding without changing the selected model.
 - Retirement status: Plex Subgen remains retired. The live Frigate v0.3 deployment and rollback remain running/preserved as previously recorded and were not modified by this resumed local gate slice.
 - New risk signals:
@@ -899,7 +899,7 @@
 - Captured: `2026-09-02`
 - Current todo: complete the remaining pre-freeze review, then create and test a
   fresh immutable candidate from the verified adaptive-capacity source
-- Active slice: local Windows and task-owned simulator verification only;
+- Active slice: local Windows and task-owned test host verification only;
   GitHub runners, public refs/releases, registry release tags, live Frigate,
   the retired Plex deployment, and real media remain untouched
 - Completed todos:
@@ -926,12 +926,12 @@
   pressure, publication, and Task 11B shared-Frigate gates; these pre-freeze
   results do not authorize image publication or a live deployment
 - Next step: finish the exact source/diff review, freeze a new immutable
-  candidate only from that reviewed state, and rerun the remaining simulator
+  candidate only from that reviewed state, and rerun the remaining test host
   gates before any Frigate candidate is considered
 
 ## DriftCheckDraft
 
-- Scope status: this checkpoint records only local and disposable simulator
+- Scope status: this checkpoint records only local and disposable test host
   evidence; no GitHub-hosted runner, public/registry mutation, live service,
   or media mutation occurred
 - Compatibility status: the generated limit is derived from the guaranteed
@@ -940,7 +940,7 @@
 - Retirement status: the earlier `3bef1fe` image remains historical evidence
   for its earlier source only; the current adaptive-capacity source has no
   immutable candidate or deployment authority. Plex remains retired and the
-  live Frigate deployment was not changed
+  live shared-GPU deployment was not changed
 - Test status: fresh Windows, Linux Python 3.10, exact stable-ts 2.19.1,
   capacity configurator, Compose rendering, and live disposable cgroup checks
   pass at the pre-freeze boundary
@@ -954,7 +954,7 @@
   local verification, then freeze a fresh immutable candidate
 - Active slice: local source, documentation, and Windows tests only; GitHub,
   GHCR, live Frigate, retired Plex, and real media remain unchanged
-- Release order: local/simulator verification -> isolated Frigate acceptance ->
+- Release order: local/test host verification -> isolated Frigate acceptance ->
   continuous 72-hour private candidate soak -> publication of the exact soaked
   identity -> same-identity final operator-policy confirmation
 - The 15-minute isolated acceptance seal is an entry gate, not publication
@@ -969,7 +969,7 @@
 - Focused evidence: 256 tests passed with 21 expected skips across the new
   human-progress, segmented-transcription, media-validation, monitor, and
   packaging surfaces; targeted formatting and fatal Ruff checks passed
-- Blocked on: complete local suite, fresh simulator/image gates, isolated
+- Blocked on: complete local suite, fresh test host/image gates, isolated
   Frigate acceptance, and the new 72-hour soak
 - Next step: finish independent review and full local checks without any remote
   mutation
@@ -990,7 +990,7 @@
 
 - Captured: `2026-09-02`
 - Current todo: finish the final inventory race/readback review and complete
-  exact candidate validation on the simulator and disposable HAOS-DEV before
+  exact candidate validation on the test host and disposable development Home Assistant before
   any production Home Assistant or Frigate change
 - Active slice: optional MQTT inventory source, package, documentation, and
   local verification only; the feature remains publicly disabled by default
@@ -1015,12 +1015,12 @@
   rollback, and deduplication with no deterministic P0-P2 finding
 - Evidence refs:
 - task-8a-mqtt-ha-inventory-local-verification
-- Blocked on: complete exact-candidate simulator and HAOS-DEV evidence,
+- Blocked on: complete exact-candidate test host and development Home Assistant evidence,
   production Frigate/Home Assistant acceptance, and a
   fresh uninterrupted 72-hour private soak. No current evidence authorizes a
   GitHub ref/release, GHCR release tag, or production deployment
 - Next step: freeze, transfer, and validate the exact source on the approved
-  simulator, then prove discovery and state behavior in disposable HAOS-DEV
+  test host, then prove discovery and state behavior in disposable development Home Assistant
 
 ## DriftCheckDraft
 
@@ -1040,36 +1040,36 @@
   with 100 expected skips and one known Starlette warning, 46 observer tests
   with two Windows-only POSIX skips, compilation, bounded Ruff, whitespace/diff
   checks, and the independent hash-bound source gate pass locally; exact
-  simulator, HAOS-DEV, production, and 72-hour-soak evidence remain absent
+  test host, development Home Assistant, production, and 72-hour-soak evidence remain absent
 - Advisory decision: continue local verification; production and publication
   remain blocked
 
 ## DriftCheckDraft
 
-- Scope status: The exact candidate source is frozen locally; no GitHub, GHCR, production Home Assistant, Frigate, Plex, protected simulator container, or real media mutation occurred.
+- Scope status: The exact candidate source is frozen locally; no GitHub, GHCR, production Home Assistant, Frigate, Plex, protected test host container, or real media mutation occurred.
 - Compatibility status: Adaptive segmentation, memory yielding, first-failure markers, invalid-media-only optional deletion, and optional aggregate MQTT inventory remain unchanged.
 - Retirement status: Plex Subgen remains retired and Frigate v0.3 remains stopped/preserved as rollback; no deployment was changed.
 - New risk signals:
-- The simulator is currently unreachable and failed both configured and LAN-local Wake-on-LAN; exact build and Linux/package verification cannot proceed until it is reachable.
+- The test host is currently unreachable and failed both configured and LAN-local Wake-on-LAN; exact build and Linux/package verification cannot proceed until it is reachable.
 - Advisory decision: needs-verification
 
 ## Checkpoint Update
 
-- Current todo: Resume the exact 590ccb3 simulator candidate build when the approved simulator becomes reachable.
+- Current todo: Resume the exact 590ccb3 test host candidate build when the approved test host becomes reachable.
 - Active slice: Infrastructure wait only; the exact source commit and publication lock are preserved.
 - Completed todos:
 - Corrected the two final MQTT documentation findings and froze exact local commit 590ccb3c81c2a6d5b503a1a1b9fd556744af985c.
-- Restored HAOS-DEV to pre-subgen-mqtt-20260902 and verified VM 103 stopped after the simulator gate became unavailable.
+- Restored the development Home Assistant instance and verified it stopped after the test-host gate became unavailable.
 - Evidence refs:
-- task-8a-mqtt-candidate-freeze-and-simulator-wake
-- Blocked on: The approved simulator is unreachable after all established wake routes; exact image, Linux/package, HAOS-DEV, Frigate acceptance, and 72-hour soak gates remain unrun.
-- Next step: The active hourly heartbeat will quietly retry the approved simulator wake path and resume the immutable build as soon as the host is reachable.
+- task-8a-mqtt-candidate-freeze-and-test-host-wake
+- Blocked on: The approved test host is unreachable after all established wake routes; exact image, Linux/package, development Home Assistant, Frigate acceptance, and 72-hour soak gates remain unrun.
+- Next step: The active hourly heartbeat will quietly retry the approved test host wake path and resume the immutable build as soon as the host is reachable.
 
 ## Checkpoint Update - Rejected 590ccb3 priority producer
 
 - Captured: `2026-09-04`
 - Current todo: freeze and rebuild a replacement candidate containing the
-  bounded HTTP response-lifetime correction, then repeat the exact simulator
+  bounded HTTP response-lifetime correction, then repeat the exact test host
   and Frigate producer gates before any CUDA transcription or soak begins
 - Active slice: local source and regression verification only; the rejected
   candidate is stopped and no Subgen workload is running on Frigate
@@ -1092,7 +1092,7 @@
   `git diff --check` for the correction
 - Evidence refs:
 - task-11b-rejected-590ccb3-http-response-lifetime
-- Blocked on: a fresh immutable source commit and archive, exact simulator
+- Blocked on: a fresh immutable source commit and archive, exact test host
   Linux/image verification, fixed Frigate signal publication, the isolated
   15-minute coexistence gate, and a new uninterrupted 72-hour private soak
 - Next step: commit the verified correction, freeze a replacement identity,
@@ -1131,7 +1131,7 @@
   observed fresh canonical clear signals, zero producer restarts, and the old
   producer disabled
 - Completed a seven-sample, 30-second candidate-absent Frigate admission
-  baseline: all 15 cameras remained at ratio 1.0 with zero skipped FPS,
+  baseline: all cameras remained at ratio 1.0 with zero skipped FPS,
   detection FPS remained below 80, Frigate stayed healthy at zero restarts,
   Ollama stayed unloaded, and about 17,833 MiB VRAM remained free
 - Found the frozen gate sampler still required the retired 10 GiB runtime cap,
@@ -1147,7 +1147,7 @@
   whitespace validation for the boundary correction
 - Evidence refs:
 - task-11b-17gib-runtime-boundary-correction
-- Blocked on: a fresh immutable commit/archive, simulator Linux verification,
+- Blocked on: a fresh immutable commit/archive, test host Linux verification,
   exact transferred sampler/observer hashes, moved-bind `SIGKILL` lifecycle
   proof, model profiling, and the isolated shared-GPU gate
 - Next step: freeze the corrected host-tool source, repeat exact Linux checks,
@@ -1177,7 +1177,7 @@
 - Active slice: Task 11B test portability only; runtime and safety behavior are
   unchanged and no profiler/candidate container has started
 - Completed todos:
-- Ran the exact `0627f66` archive on simulator Linux and confirmed the new
+- Ran the exact `0627f66` archive on test host Linux and confirmed the new
   17 GiB sampler bytes were present
 - Treated two Linux failures as blockers: the observer tests used Windows-only
   `C:/private` fixtures, making path serialization differ and causing the
@@ -1192,7 +1192,7 @@
 - Blocked on: a newly frozen archive and successful exact Linux rerun; the live
   lifecycle, profiling, shared-GPU, and soak gates remain unstarted
 - Next step: commit, archive, and execute the exact focused owner-tool suite on
-  simulator Linux before transferring the final frozen tool bytes to Frigate
+  test host Linux before transferring the final frozen tool bytes to Frigate
 
 ## DriftCheckDraft
 
@@ -1202,7 +1202,7 @@
   while asserting the same CLI ordering and private-path requirements
 - Test status: Windows observer tests and static/format/whitespace checks pass;
   exact post-commit Linux evidence remains pending
-- Advisory decision: continue local/simulator verification
+- Advisory decision: continue local/test host verification
 
 ## Checkpoint Update - Reproducible image build boundary
 
@@ -1232,7 +1232,7 @@
   caches; both contexts were 2.686 MB and both resolved to image
   `sha256:8828fa4a333cf03ccbba2d9a02c6a9d12e7ab190b051da931f10f2fc09aba0d8`
   with identical ordered layer diff IDs and no image-resident `__pycache__`
-- Sealed simulator image archive
+- Sealed test host image archive
   `subgen-v050-image-c7f1fd1.tar` at 4,402,698,240 bytes and SHA-256
   `90ba2884871f074687d52d47296961f88c8f521f4c0ca8b4b9afcf8ae70d6730`
 - Evidence refs:
@@ -1299,7 +1299,7 @@
   ownership model while strengthening signal-file owner/mode enforcement
 - Retirement status: sampler commit `c868a90` cannot authorize Task 11B
   because it rejects the live dedicated producer before start
-- Test status: complete local and focused POSIX checks pass; exact simulator
+- Test status: complete local and focused POSIX checks pass; exact test host
   Linux verification remains the pre-transfer gate
 - Advisory decision: continue with a new sampler freeze, not a runtime rebuild
 
@@ -1341,7 +1341,7 @@
 - Retirement status: `a129025` is retained as safe pre-start diagnostic history
   and cannot authorize Task 11B
 - Test status: focused Windows and local Ubuntu regressions pass; exact
-  simulator Linux validation remains required
+  test host Linux validation remains required
 - Advisory decision: freeze one more sampler identity; do not bypass ownership
 
 ## Checkpoint Update - NVIDIA identity correction and lifecycle proof

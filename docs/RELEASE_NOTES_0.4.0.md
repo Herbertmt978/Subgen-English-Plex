@@ -9,9 +9,9 @@ Version 0.4.0 stops one bad media-file generation from repeatedly crashing or ch
 - An exact identity match is skipped before AV/FFmpeg probing. A Sonarr/Radarr replacement at the same path has a different identity and proceeds normally.
 - Missing, malformed, oversized, unsafe, or unreadable registry state fails open for transcription and never authorizes deletion.
 - The monitor writes and audits the marker before any enabled exact-file deletion. Marker persistence failure blocks deletion for that event.
-- Public deletion remains off. The project owner's Plex deployment explicitly uses marker threshold `1` and delete threshold `1`; existing three-failure deletion users use `3` for both.
+- Public deletion remains off. First-failure deletion needs marker threshold `1` and delete threshold `1`; existing three-failure deletion users use `3` for both.
 - Source, packaged CPU, and packaged GPU profiles share the same read-only state mount and v0.4.0 runtime contract.
-- GitHub workflows no longer run automatically. Release tests and image builds are performed locally or on the idle simulator PC.
+- GitHub workflows no longer run automatically. Release tests and image builds are performed locally.
 
 ## Back up before upgrading
 

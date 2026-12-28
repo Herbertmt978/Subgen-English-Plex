@@ -26,8 +26,8 @@ The Compose checks deliberately fail until `.subgen-capacity.yml` has been
 generated from the Docker engine that is running them. Create a private test
 `.env`, run `python configure_capacity.py` on that engine, and never commit
 either generated file. If the current workstation cannot prove Linux cgroup
-memory enforcement, run these checks in the simulator's Linux Docker
-environment instead of weakening or fabricating the capacity boundary.
+memory enforcement, run these checks in a Linux Docker environment
+on another machine instead of weakening or fabricating the capacity boundary.
 
 Tests mock the large machine-learning dependencies, so a GPU is not required to run the suite.
 
@@ -37,14 +37,13 @@ group-writable directory that the service correctly rejects. Tests of unsafe
 permissions must still set those permissions deliberately and verify rejection.
 
 GitHub-hosted runners are disabled for this project. Maintainers run the full
-suite and image build locally or on the dedicated simulator PC. Before using
-that simulator, confirm no other user, test process, Docker build/container, or
-task marker is active. Wake it only when needed, and shut it down afterward
-only if your task woke it and a final activity check is clear. The manual
+suite and image build locally or on a separate test machine. Before using a
+shared test machine, confirm no other user, test process, or Docker
+build/container is active. The manual
 workflow definitions are retained as an emergency fallback, not the normal
 test or release path. They are not dispatched for v0.5.0: its full suite,
 package build and smoke checks, and image publication must run locally or on
-the idle simulator.
+the test machine.
 
 ## Updating the upstream runtime pin
 

@@ -1,16 +1,16 @@
 {
   "schemaVersion": "aegis.schema.v0",
   "taskId": "2026-08-31-memory-aware-segmented-transcription-v0.5.0",
-  "currentTodo": "Resume the exact 590ccb3 simulator candidate build when the approved simulator becomes reachable.",
+  "currentTodo": "Resume the exact 590ccb3 test host candidate build when the approved test host becomes reachable.",
   "completedTodos": [
     "Corrected the two final MQTT documentation findings and froze exact local commit 590ccb3c81c2a6d5b503a1a1b9fd556744af985c.",
-    "Restored HAOS-DEV to pre-subgen-mqtt-20260902 and verified VM 103 stopped after the simulator gate became unavailable."
+    "Restored the development Home Assistant instance and verified it stopped after the test-host gate became unavailable."
   ],
   "activeSlice": "Infrastructure wait only; the exact source commit and publication lock are preserved.",
   "evidenceRefs": [
-    "task-8a-mqtt-candidate-freeze-and-simulator-wake"
+    "task-8a-mqtt-candidate-freeze-and-test-host-wake"
   ],
-  "blockedOn": "The approved simulator is unreachable after all established wake routes; exact image, Linux/package, HAOS-DEV, Frigate acceptance, and 72-hour soak gates remain unrun.",
-  "nextStep": "The active hourly heartbeat will quietly retry the approved simulator wake path and resume the immutable build as soon as the host is reachable.",
+  "blockedOn": "The approved test host is unreachable after all established wake routes; exact image, Linux/package, development Home Assistant, Frigate acceptance, and 72-hour soak gates remain unrun.",
+  "nextStep": "The active hourly heartbeat will quietly retry the approved test host wake path and resume the immutable build as soon as the host is reachable.",
   "updatedAt": "2026-09-04"
 }

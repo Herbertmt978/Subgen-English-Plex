@@ -2,10 +2,10 @@
   "schemaVersion": "aegis.schema.v0",
   "taskId": "2026-08-31-memory-aware-segmented-transcription-v0.5.0",
   "lastCheckpointRef": "docs/aegis/work/2026-08-31-memory-aware-segmented-transcription-v0.5.0/todo-checkpoint-draft.json",
-  "resumeInstruction": "Resume only from commit 590ccb3c81c2a6d5b503a1a1b9fd556744af985c and archive SHA-256 20859CD72561E4F055E7DC1E96D76CC626D2F93F37699882F03A1184714E60FE. Never touch protected container subgen-v050-transfer-4418b3c9. Recreate HAOS-DEV UAT from the pre-subgen-mqtt-20260902 snapshot and restore/shut it down afterward. Do not publish or deploy before every gate and the continuous 72-hour soak pass.",
+  "resumeInstruction": "Resume only from commit 590ccb3c81c2a6d5b503a1a1b9fd556744af985c and archive SHA-256 20859CD72561E4F055E7DC1E96D76CC626D2F93F37699882F03A1184714E60FE. Never touch protected container subgen-v050-transfer-4418b3c9. Recreate the development Home Assistant test instance and restore it afterward. Do not publish or deploy before every gate and the continuous 72-hour soak pass.",
   "knownPartialWork": [
     "Corrected the two final MQTT documentation findings and froze exact local commit 590ccb3c81c2a6d5b503a1a1b9fd556744af985c.",
-    "Restored HAOS-DEV to pre-subgen-mqtt-20260902 and verified VM 103 stopped after the simulator gate became unavailable."
+    "Restored the development Home Assistant instance and verified it stopped after the test-host gate became unavailable."
   ],
   "mustReadBeforeContinuing": [
     "docs/aegis/work/2026-08-31-memory-aware-segmented-transcription-v0.5.0/10-intent.md",
@@ -13,7 +13,7 @@
     "docs/aegis/work/2026-08-31-memory-aware-segmented-transcription-v0.5.0/todo-checkpoint-draft.json"
   ],
   "unsafeToAssume": [
-    "Wake-on-LAN success is not evidence that the simulator is idle; repeat interactive-user, task-marker, process, and Docker workload checks before transfer or build.",
-    "The local commit is not release authority; simulator, HAOS-DEV, Frigate acceptance, and continuous 72-hour soak remain mandatory."
+    "Wake-on-LAN success is not evidence that the test host is idle; repeat interactive-user, task-marker, process, and Docker workload checks before transfer or build.",
+    "The local commit is not release authority; test host, development Home Assistant, Frigate acceptance, and continuous 72-hour soak remain mandatory."
   ]
 }

@@ -91,7 +91,7 @@ def test_enabled_config_validates_topics_without_exposing_credentials():
             "MQTT_PASSWORD": "private-password",
             "MQTT_TOPIC_PREFIX": "house/subgen",
             "MQTT_DISCOVERY_PREFIX": "homeassistant",
-            "MQTT_INVENTORY_NODE_ID": "subgen_frigate",
+            "MQTT_INVENTORY_NODE_ID": "subgen_media",
             "MQTT_INVENTORY_LIBRARY_NAMES": "Movies|TV",
         }
     )

@@ -3280,7 +3280,7 @@ class LogAndFinalizationTests(unittest.TestCase):
                 mock.patch.object(
                     sampler,
                     "validate_frigate_stats",
-                    return_value={"camera_count": 15},
+                    return_value={"camera_count": 3},
                 )
             )
             stack.enter_context(
@@ -3455,7 +3455,7 @@ class LogAndFinalizationTests(unittest.TestCase):
                 mock.patch.object(
                     sampler,
                     "validate_frigate_stats",
-                    return_value={"camera_count": 15},
+                    return_value={"camera_count": 3},
                 )
             )
             stack.enter_context(

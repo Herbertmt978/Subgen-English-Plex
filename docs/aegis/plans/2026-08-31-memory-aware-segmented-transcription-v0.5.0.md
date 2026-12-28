@@ -11,10 +11,10 @@ cooperative memory-pressure yielding, host-owned shared-GPU priority yielding,
 and conservative media validation.
 Public installs mark and skip the exact failed generation after the first
 qualifying terminal failure but never delete by default. The Frigate-hosted
-deployment uses its shared RTX 3090 and deletes on the first failure only when
+deployment uses its shared GPU and deletes on the first failure only when
 FFprobe and isolated PyAV independently classify the same unchanged generation
 as invalid media; all silent, indeterminate, inference, resource, and
-native-crash failures are retained. The superseded Plex-hosted Subgen runtime
+native-crash failures are retained. The superseded Subgen runtime
 is removed without touching Plex or library media.
 
 ## Architecture
@@ -50,8 +50,8 @@ unlink primitives remain unchanged.
 
 - Python 3.10+, pytest, stable-ts/faster-whisper, PyAV, FFmpeg/FFprobe
 - FastAPI compatibility facade and the existing `subgen_core` package
-- Docker/Compose cgroup v2 on the workstation, simulator PC, Frigate host, and
-  retired Plex VM deployment evidence
+- Docker/Compose cgroup v2 on the workstation, test PC, shared-GPU host, and
+  retired media server deployment evidence
 - systemd monitor/repair integration on Linux
 - Git, GitHub CLI, GitHub Releases, and GHCR without GitHub-hosted runners
 
@@ -66,9 +66,9 @@ unlink primitives remain unchanged.
   necessary; choose the highest-quality safe model from RAM; yield memory to
   other workloads; mark/skip at the first failure; delete only media that both
   FFprobe and PyAV cannot parse; package v0.5.0; deploy with first-failure
-  invalid-media deletion; perform all tests locally or on the idle simulator
-  and never on GitHub-hosted runners; retire the Plex-hosted instance and use
-  Frigate's RTX 3090 as the canonical deployment target; make Subgen the
+  invalid-media deletion; perform all tests locally or on the idle test host
+  and never on GitHub-hosted runners; retire the former instance and use
+  the shared GPU as the canonical deployment target; make Subgen the
   cooperative last-priority workload; continue autonomously without another
   permission prompt
 
@@ -94,7 +94,7 @@ unlink primitives remain unchanged.
   path means the owner-only signal is required; malformed, unsafe, wrong-boot,
   stale, missing, or unreadable input closes admission and yields/unloads. The
   combination of a non-empty path and `MEMORY_PRESSURE_YIELD=False` is rejected
-  before scanner, worker, profiler, or model startup. The Frigate deployment
+  before scanner, worker, profiler, or model startup. The shared-GPU deployment
   must configure the path with yielding enabled. Signal state never consumes a
   media failure, creates a marker, changes the chosen model, or authorizes
   deletion.
@@ -123,7 +123,7 @@ unlink primitives remain unchanged.
 - Reason: no explicit strict-TDD authority exists; each cohesive implementation
   slice receives focused regression tests before its commit.
 - Verification: focused local tests per slice, complete local suite, complete
-  idle-simulator Linux suite/build/inference/pressure/safety smokes, then
+  idle-test-host Linux suite/build/inference/pressure/safety smokes, then
   isolated Frigate candidate evidence, a continuous 72-hour private candidate
   soak, same-identity post-publication confirmation, and continued Plex-host
   retirement evidence.
@@ -141,7 +141,7 @@ envelopes; trusted runtime identity input and catalog/runtime/policy matching;
 stabilized shared-GPU total/free/reserve selection; load/reload and resident-idle
 release; stale-telemetry fail-closed behavior; no OOM/restart; release
 identity/digest; Frigate health/FPS; and Subgen startup-scan progress.
-The release order is local/simulator gates, isolated Frigate acceptance, a
+The release order is local/test host gates, isolated Frigate acceptance, a
 continuous 72-hour private Frigate candidate soak, GitHub/GHCR publication of
 that exact identity, and same-identity final operator-policy confirmation.
 Publication cannot begin until the first four stages pass. Any candidate-
@@ -168,9 +168,9 @@ identity, and descriptor-relative secure deletion are reusable foundations.
 
 - Required: current v0.5 design amendment under review, initial baseline, governance, contribution
   rules, current tests, retired Plex evidence, and the read-only Frigate
-  snapshot: 24 GiB VM RAM maximum, 20 GiB balloon floor, about 7.5 GiB
-  post-boot `MemAvailable`, no loaded Ollama model, and about 18.1 GiB free RTX
-  3090 VRAM. Earlier qwen readings are historical only. The passive audit did
+  snapshot: about 7.5 GiB
+  post-boot `MemAvailable`, no loaded Ollama model, and about 18.1 GiB free GPU
+  VRAM. Earlier model readings are historical only. The passive audit did
   not bound higher-priority incremental demand or establish a deployment
   reserve.
 - Delivered: all required references and the user-approved safety boundary.
@@ -182,13 +182,13 @@ identity, and descriptor-relative secure deletion are reusable foundations.
 - Goal: long files complete within bounded memory and yield to other services.
 - Public scenario: automatic highest-safe model, segmentation, first-failure
   marker/skip, deletion off.
-- Frigate scenario: shared RTX 3090, a 12 GiB hard/no-swap profiling-only
+- Frigate scenario: shared GPU, a 12 GiB hard/no-swap profiling-only
   bootstrap followed by independently qualified auto/production operation at
-  VM 902's generated 17 GiB hard/no-swap cap, startup scan, first-failure
+  the shared-GPU host's generated 17 GiB hard/no-swap cap, startup scan, first-failure
   deletion only for unchanged dual-invalid media, and no Frigate/Ollama change.
 - Plex retirement scenario: no Subgen container/process/port, monitor disabled,
   Plex HTTP 200, and deployment/model/state retained for recovery.
-- Release scenario: locally/simulator-verified candidate, isolated Frigate gate,
+- Release scenario: locally/test-host-verified candidate, isolated Frigate gate,
   72 continuous hours of private candidate operation, v0.5.0 tag/release/GHCR
   publication of those exact bytes, then same-identity final operator-policy
   confirmation. Public rollback is v0.4.1; Frigate operational rollback is its
@@ -198,7 +198,7 @@ identity, and descriptor-relative secure deletion are reusable foundations.
   candidate/deployment remains blocked until future evidence bounds
   higher-priority incremental demand or demonstrates a conservative explicit
   reserve under the defined representative-traffic gate.
-- Decision: `ready` for implementation; `blocked` for Frigate deployment.
+- Decision: `ready` for implementation; `blocked` for shared-GPU deployment.
 
 ## Ripple Signal Triage
 
@@ -208,7 +208,7 @@ transcription, callbacks, model release, output, and webhook/task completion.
 Failure classification flows through admission, event schema, monitor state,
 marker mapping, delete recovery, repair migration, examples, systemd text, and
 release notes. Packaging/version/publication, Plex retirement evidence, and
-Frigate deployment are therefore all in scope; Plex/Sonarr/Radarr APIs,
+shared-GPU deployment are therefore all in scope; Plex/Sonarr/Radarr APIs,
 Frigate camera configuration, and Ollama orchestration are not.
 
 ## Change Necessity
@@ -403,7 +403,7 @@ Frigate camera configuration, and Ollama orchestration are not.
   same fresh host/cgroup/GPU admission, priority reserve, legacy-unit isolation,
   and immediate health aborts, and cannot authorize a production model. Destroy
   the profiler after each envelope write, verify release, and restart the exact
-  image with auto under VM 902's generated 17 GiB hard/no-swap cap. The measured
+  image with auto under the shared-GPU host's generated 17 GiB hard/no-swap cap. The measured
   incremental peaks plus margins and separate reserves must pass fresh 17 GiB
   admission; otherwise `large-v3` is unqualified and `medium`/lower is profiled
   as needed and selected by the same rule.
@@ -552,15 +552,15 @@ while generic parser or inference failures cannot safely authorize deletion.
   isolated PyAV validation both conclusively classify unchanged media invalid.
 
 ## Acceptance
-- 4 GiB, 6 GiB, and 9 GiB constrained simulator profiles complete without OOM.
+- 4 GiB, 6 GiB, and 9 GiB constrained test host profiles complete without OOM.
 - A Frigate-only 12 GiB profiling cgroup can record an envelope but cannot
   authorize selection by itself; the exact auto image must independently pass
-  fresh measured-peak-plus-margin admission under VM 902's generated 17 GiB
+  fresh measured-peak-plus-margin admission under the shared-GPU host's generated 17 GiB
   hard/no-swap cap, otherwise a profiled lower model is selected.
 - Pressure yield retries the same source interval and produces one atomic file.
 - Silent, indeterminate, inference, resource, and native-crash failures remain.
 - Replacement generations process normally.
-- Local and simulator checks run without GitHub-hosted runners.
+- Local and test host checks run without GitHub-hosted runners.
 '@
 $issueUrl = gh issue create --repo Herbertmt978/Subgen-English-Plex --title "Add memory-aware segmented transcription and safe media validation" --body $issueBody
 $issueNumber = [int]($issueUrl -replace '.*/', '')
@@ -570,11 +570,11 @@ gh issue view --repo Herbertmt978/Subgen-English-Plex $issueNumber --json title,
 **Expected:** one open issue with the approved acceptance boundary. Delete the
 temporary body after creation. No source commit.
 
-### Task 1B: Retire the superseded Plex-hosted Subgen runtime
+### Task 1B: Retire the superseded Subgen runtime
 
 **Status:** completed 2026-08-31 after the user selected Frigate as canonical.
 
-**Systems:** Plex VM Subgen container and monitor only.
+**Systems:** media server Subgen container and monitor only.
 
 **Action/evidence:** resolve the exact Compose owner, verify Plex is a separate
 active service, record an owner-only recovery manifest outside the media tree,
@@ -838,18 +838,18 @@ provenance, `large-v3`-down enumeration, stabilized allocatable-VRAM selection,
 shared-CUDA explicit reserve/fail-closed behavior, and conservative deletion.
 Document stable runtime status version versus project version; record
 repair/legacy migration, public v0.4.1 rollback, and deployed Frigate v0.3.0
-config/cache/OCI-identity rollback as distinct paths; update local/simulator-only
+config/cache/OCI-identity rollback as distinct paths; update local/test-host-only
 policy. Document
 `SEGMENTATION_ENABLED=False`, unchanged upload APIs, and startup rejection of
 invalid chunk/host-reserve/GPU-reserve settings, the retired Plex instance,
 and Frigate ownership boundary. Create ADR 0002 as proposed here and accept it
-only in Task 11 after complete local/simulator evidence.
+only in Task 11 after complete local/test host evidence.
 
 Write `docs/RELEASE_NOTES_0.5.0.md` as human-facing prose, not an automated
 commit dump. Include a concise “Compared with earlier releases” section that
 explains what v0.4.0 introduced, what v0.4.1 corrected, and what v0.5.0 changes
 for ordinary users. Separate public defaults from the operator-specific
-Frigate deployment, explain why each behavior matters, and include practical
+shared-GPU deployment, explain why each behavior matters, and include practical
 upgrade, configuration, rollback, deletion-safety, and compatibility guidance.
 Before publication, compare the complete GitHub release body byte-for-byte with
 this reviewed file and block release creation on any generated or omitted
@@ -906,8 +906,8 @@ when invalid and keep credentials out of logs and payloads.
 **Verification:** run the focused MQTT plus packaging surface, the broader
 scanner/queue/runtime/package regression surface, the soak-observer tests, and
 Python compilation, bounded Ruff, and whitespace checks locally. Then build
-and test the exact candidate on the approved simulator and verify the two
-discovered entities in disposable HAOS-DEV before touching production. A local
+and test the exact candidate on the approved test host and verify the two
+discovered entities in disposable development Home Assistant before touching production. A local
 green result does not authorize production Home Assistant, Frigate, GitHub, or
 GHCR mutation. Production discovery and reporting are part of the unchanged
 exact-candidate Frigate acceptance and continuous 72-hour private soak gates.
@@ -916,7 +916,7 @@ exact-candidate Frigate acceptance and continuous 72-hour private soak gates.
 barrier change. When enabled, decoding begins only after a clean complete
 inventory (or the explicit bounded incomplete-scan escape), the two sensors
 show aggregate progress without media identity, and the same exact candidate
-remains blocked from publication until simulator, HAOS-DEV, Frigate, and soak
+remains blocked from publication until test host, development Home Assistant, Frigate, and soak
 evidence pass.
 
 ### Task 9: Run complete local verification
@@ -940,9 +940,9 @@ git log --oneline origin/main..HEAD
 
 **Expected:** all checks pass and intended history/diff only.
 
-### Task 10: Verify the exact candidate on the idle simulator
+### Task 10: Verify the exact candidate on the idle test host
 
-**Files/systems:** simulator temporary work area on a verified fixed local
+**Files/systems:** test host temporary work area on a verified fixed local
 drive, not a Git worktree/cloud/session directory.
 
 **Steps:** check online state, sessions, pytest/build processes, containers,
@@ -1022,16 +1022,16 @@ docker exec subgen cat /sys/fs/cgroup/memory.pressure
 
 **Expected:** all gates pass. If NVIDIA is unavailable, record GPU behavior as
 mocked/Compose-only and leave real envelope authorization to the mandatory
-Frigate candidate gate. Shut down only if this task woke the simulator and a
+Frigate candidate gate. Shut down only if this task woke the test host and a
 final activity check is clear.
 
-### Task 11: Reconcile simulator evidence and prepare governance
+### Task 11: Reconcile test host evidence and prepare governance
 
-**Files:** source/tests only if simulator disproves a contract; otherwise ADR,
+**Files:** source/tests only if test host disproves a contract; otherwise ADR,
 baseline/work verification, index, and plan status.
 
 **Steps:** adjust any evidence-bound fallback, envelope, or threshold through
-the owning task; rerun focused/full local and simulator checks; prepare ADR 0002
+the owning task; rerun focused/full local and test host checks; prepare ADR 0002
 and record commands/results/digests without private paths, media names, or
 credentials. Do not accept the ADR or mark release evidence complete until the
 Frigate candidate gate passes. Run the Aegis structural checker and record
@@ -1039,11 +1039,11 @@ pre-existing workspace-format drift separately rather than rewriting unrelated
 v0.4 history.
 
 ```powershell
-python C:\Users\Ashby\.codex\aegis\scripts\aegis-workspace.py check --root .
+python <aegis scripts>\aegis-workspace.py check --root .
 git diff --check
 ```
 
-**Expected:** local/simulator evidence is ready for the Frigate gate; any
+**Expected:** local/test host evidence is ready for the Frigate gate; any
 checker failure is only the already identified pre-existing governance-format
 drift.
 
@@ -1065,7 +1065,7 @@ and this plan/work evidence.
 
 **Why:** the sealed candidate-absent 900-second control disproved the assumption
 that a positive free-VRAM reserve makes Subgen a last-priority workload on the
-shared RTX 3090. Frigate crossed the camera-health boundary for a continuous 75
+shared GPU. Frigate crossed the camera-health boundary for a continuous 75
 seconds while roughly 17.5 GiB of VRAM remained free. Global utilization cannot
 repair that class because Subgen's own work raises the same counter. The
 higher-priority service must own the decision and the existing pressure
@@ -1095,7 +1095,7 @@ configured signal can never be accepted without an active cooperative consumer.
 memory behavior and all v0.4 routes/queue/marker/output behavior. A configured
 path cannot create a media failure or marker, authorize deletion, change the
 chosen model, publish a partial subtitle, or reveal its path/reason payload in
-`/status`. Ashby's canonical Frigate deployment requires the signal and keeps
+`/status`. The operator's canonical shared-GPU deployment requires the signal and keeps
 the explicit five-minute floor, highest-qualified fixed model, invalid-media-
 only deletion policy, and no Frigate/Ollama configuration mutation.
 
@@ -1215,7 +1215,7 @@ only deletion policy, and no Frigate/Ollama configuration mutation.
    config-file SHA-256, Frigate version, camera/detector sets, required positive-
    finite embeddings, and conditional-idle pair semantics. Publish and status-
    bind the canonical policy SHA-256. The policy binds the expected Frigate
-   version, camera/config fingerprints, and Ashby's private total-detection-FPS
+   version, camera/config fingerprints, and the operator's private total-detection-FPS
    limit of 80. Compute each ratio exactly as process FPS divided by that
    camera's expected process FPS. Count decisions only when
    `service.last_updated` strictly increases. A same-generation normalized
@@ -1316,7 +1316,7 @@ only deletion policy, and no Frigate/Ollama configuration mutation.
    prove prompt unload/wait, fixed-model preservation, same-cursor retry, and no
    capacity receipt/catalog promotion until one uninterrupted inference passes.
 8. Run focused Windows and Linux regression, module-boundary, static, package,
-   and complete suites. Build on the approved local/simulator route only. Repeat
+   and complete suites. Build on the approved local/test host route only. Repeat
    real signal assertion/recovery on disposable media without synthetic GPU
    load or real-media deletion.
 9. Commit cohesive source, producer/package, gate, and governance slices only
@@ -1347,7 +1347,7 @@ git diff --check
 
 Repeat the focused and complete tests inside the approved Linux environment
 with an ext4 `/tmp` pytest base directory, render every Compose profile with
-`docker compose config`, and run the existing simulator image/real-inference/
+`docker compose config`, and run the existing test host image/real-inference/
 pressure/atomic-output/destructive-fixture smokes against only disposable
 media. Do not use or trigger GitHub-hosted runners.
 
@@ -1382,8 +1382,8 @@ fails closed when any value is absent, malformed, uncommitted, or mismatched.
 **Systems:** Frigate-hosted Subgen v0.3.0, the exact v0.5.0 candidate image,
 Docker/NVIDIA runtime, isolated disposable media, and read-only Frigate health.
 
-**Entry boundary:** deployment is currently blocked. The passive snapshot (24
-GiB VM maximum/20 GiB balloon floor, about 7.5 GiB `MemAvailable`, no loaded
+**Entry boundary:** deployment is currently blocked. The passive snapshot
+(about 7.5 GiB `MemAvailable`, no loaded
 Ollama model, about 18.1 GiB free VRAM) did not bound incremental
 Frigate/Ollama demand. Future evidence must either bound that demand or choose
 and demonstrate a conservative explicit reserve. The proposed envelope sets
@@ -1665,7 +1665,7 @@ sees memory headroom, memory PSI, OOM counters, and free VRAM, but not
 higher-priority GPU compute demand. Close and re-review that gap before
 refreezing the candidate and Task 11B evidence.
 
-Keep the private 15-camera FPS map outside Git in a mode-0600 file under an
+Keep the private per-camera FPS map outside Git in a mode-0600 file under an
 owner-only directory. Evidence contains only anonymized aggregates and hashes,
 never camera names, GPU PIDs/process names, raw logs, endpoint URLs, gate
 tokens, or host paths. All HTTP endpoints are exact `127.0.0.1` origins/paths
@@ -2446,7 +2446,7 @@ Publication invokes this frozen observer command successfully before it trusts
 any PowerShell object projection or performs a remote mutation.
 
 After the isolated gate passes, keep or recreate only the exact same candidate
-identity as a private, reversible Frigate deployment with the preserved v0.3.0
+identity as a private, reversible shared-GPU deployment with the preserved v0.3.0
 rollback ready and deletion disabled. Observe it continuously for at least
 72 hours under ordinary camera and media-library workload. Write a distinct
 owner-only canonical `subgen.task11b.soak-record/v1` rather than extending the
@@ -2456,7 +2456,7 @@ hashes, exact UTC and monotonic start/end times, uninterrupted duration,
 transcription and atomic-join evidence, marker observations, Subgen/Frigate
 health, restart/OOM/CUDA/Xid counter deltas, outcome, and v0.3.0 rollback
 readiness. Naturally quiet pressure or marker paths do not waive controlled
-simulator/disposable proofs. Any source, image, runtime-policy, monitored-
+test host/disposable proofs. Any source, image, runtime-policy, monitored-
 configuration, observer, or evidence-record change, failed transcription or
 join, unexpected restart, OOM/Xid, or Frigate health breach invalidates the
 record. Fix the cause and start a new full 72-hour window.
@@ -2587,7 +2587,7 @@ Then require an existing GitHub
 release to be absent by an authoritative HTTP 404 or already exact in tag,
 title, draft/prerelease state, and canonical body derived from the immutable
 `RELEASE_COMMIT` blob; an authentication, transport, or other HTTP failure is
-not absence. Recheck the idle simulator's candidate label, Docker
+not absence. Recheck the idle test host's candidate label, Docker
 Desktop/containerd OCI index, inner config digest, and ordered diff IDs against
 Task 11B. Treat a prior interrupted publication as resumable only when every existing
 local/remote Git ref, GitHub release, and GHCR tag is absent or resolves exactly
@@ -2595,7 +2595,7 @@ to the recorded commit, release body, or digest; any mismatched partial state
 blocks without overwriting it. Only
 then fast-forward verified history to `main`, create or accept the exact
 annotated tag at `RELEASE_COMMIT`, and prove both remote refs. On the idle
-simulator, securely push the already verified image as `v0.5.0` and `latest`
+test host, securely push the already verified image as `v0.5.0` and `latest`
 using private task-scoped Docker configurations with ordinary and restart-safe
 identity-bound cleanup;
 require the same manifest digest and a clean anonymous pull-smoke on a distinct
@@ -2704,7 +2704,7 @@ registry capability probe pass, Task 12 has no authorized public-mutation path.
 journal, exact-commit source materializer, anonymous-engine smoke, and retained
 create/CAS probes are implemented and locally tested. Publication remains
 blocked until the final immutable Task 11B candidate/gate evidence exists and
-the complete local, Linux, simulator, and isolated Frigate gates pass. The
+the complete local, Linux, test host, and isolated Frigate gates pass. The
 command fragments below are retained as fail-closed historical scaffolding and
 recovery context, not as an alternative executable publisher. No GitHub ref,
 release, or GHCR release tag may be mutated through those fragments.
@@ -3267,7 +3267,7 @@ if ($releaseBefore.status -eq 200) {
 }
 ```
 
-On the Windows simulator, first run this identity-only preflight before pushing
+On the Windows test host, first run this identity-only preflight before pushing
 main or the tag. It uses the already sealed build-history/config/manifest
 artifacts and does not assume a current checkout. Docker Desktop's `.Id` is the
 OCI index here; the runtime configuration digest is independently recomputed
@@ -3387,7 +3387,7 @@ if ($LASTEXITCODE -ne 0 -or $provedRemoteTag.Count -ne 2 -or
 ```
 
 Then use the already authorized local `gh` credential through SSH stdin to a
-pre-transferred, SHA-256-verified PowerShell script on the simulator. The
+pre-transferred, SHA-256-verified PowerShell script on the test host. The
 script first repeats the complete identity preflight above, reads exactly one
 token line from stdin, and uses an owner-only task-scoped `DOCKER_CONFIG`;
 never print the token, put it in an argument, use the normal Docker
@@ -5902,7 +5902,7 @@ if ($null -ne $CleanupFailure) { throw $CleanupFailure }
 if ($null -ne $OperationFailure) { throw $OperationFailure }
 ```
 
-After `latest` is exact, perform the simulator lifecycle closeout from the
+After `latest` is exact, perform the test host lifecycle closeout from the
 controller. First rerun the active-user, pytest/Python/build/buildx, Docker
 container, other task-marker, and power-ownership checks. Recover any fixed
 release/latest state record through the identity-bound cleanup above; require
@@ -5913,7 +5913,7 @@ run/config paths absent. If the v3 state says the distribution was stopped
 before this task, require cleanup to have terminated it and prove it absent from
 `wsl.exe --list --running --quiet`; if it was already running, leave it running.
 Any unrelated WSL process, Docker object, or task marker blocks termination and
-simulator shutdown without authorizing broader cleanup. Require the transfer container to be absent or exactly
+test host shutdown without authorizing broader cleanup. Require the transfer container to be absent or exactly
 `subgen-v050-transfer-4418b3c9`; when present, bind and remove it by its full
 revalidated ID. Likewise require the scoped Windows Firewall rule to be absent
 or exactly `Codex Subgen v0.5 transfer 4418b3c9`; when present, remove that exact
@@ -5928,7 +5928,7 @@ recorded absolute paths, preserve any final evidence already committed, then
 remove those task roots and prove the three markers, transfer archive, temporary
 model archive, synthetic media, release/latest configs, and state files absent.
 Do not use a glob, unresolved variable, or cross-shell deletion. Preserve the pre-task power
-state: if the Task 10 ownership record says this task woke the simulator and
+state: if the Task 10 ownership record says this task woke the test host and
 the final activity check is empty, request a graceful Windows shutdown without
 force and verify from the controller that SSH and the host go offline. If the
 task did not wake it, or any other user/test/marker is active, leave it running
@@ -6075,43 +6075,25 @@ restore captured legacy unit states only where those same safe settings remain
 provable. Retain the separated v0.5 audit copy. Neither rollout nor rollback may
 start, stop, or reconfigure Frigate or Ollama.
 
-Recheck the Plex VM independently: no Subgen container/process/port, monitor
+Recheck the media server independently: no Subgen container/process/port, monitor
 inactive/disabled, and Plex HTTP 200. Never recreate the retired Plex instance.
 
-After the Frigate observation and Plex retirement proofs, but outside
-`RELEASE_COMMIT`, resolve `%CODEX_HOME%\home-architecture-source.json` and edit
-the canonical Markdown it names in the `Personal_Codex_Setup` repository. If
-the pointer is absent, malformed, or names a missing file, locate the
-`Herbertmt978/Personal_Codex_Setup` clone, require exactly one candidate whose
-Git remote and canonical
-`docs/home-architecture/HOME-ARCHITECTURE.md` agree, read its `AGENTS.md`, use
-that canonical file, and record the pointer problem as setup drift. Pointer
-drift alone must not prevent the required map update; only no verified clone or
-an ambiguous set of clones blocks.
-Record Frigate as the canonical Subgen host, v0.5.0 and the published digest,
-the generated 17 GiB hard/no-swap limit, the explicit shared-RTX-3090
-reserve/model
-decision, the preserved v0.3 rollback, and the retired Plex instance. Append a
-v0.3.0 -> v0.5.0 entry to component version history and update the map version
-and change log without credentials, private tokens, media names, MAC addresses,
-or serial numbers. Run that repository's required checks plus `git diff
---check`, review and commit the map separately, and record its commit in Task 13
-evidence. A missing canonical map after the fallback search, an ambiguous clone,
-or a failed map check blocks issue close; it does not authorize adding the
-cross-repository file to the v0.5.0 tag.
+After the Frigate observation and Plex retirement proofs, record the published
+digest, the generated 17 GiB hard/no-swap limit, the explicit shared-GPU
+reserve/model decision and the preserved v0.3 rollback in the private operations
+notes. That record stays outside `RELEASE_COMMIT` and the v0.5.0 tag.
 
 Finally resolve the exact issue URL/number recorded by Task 1, re-read its
 title/body/state, and require the expected acceptance issue still open. Add one
 privacy-safe closing comment containing the release URL, immutable GHCR digest,
-Frigate observation result, Plex retirement result, and architecture-map commit;
+Frigate observation result, and Plex retirement result;
 then close that exact number and re-read it to require `CLOSED`. Never select an
 issue by recency, author, or title alone.
 
 **Expected:** healthy immutable deployment and intact tested v0.3.0 operational
-rollback. Public rollback guidance remains v0.4.1 with deletion off. The
-canonical architecture map is current in its own repository and the exact
+rollback. Public rollback guidance remains v0.4.1 with deletion off. The exact
 traceability issue is closed only after release, Frigate observation, Plex
-retirement, rollback, and map evidence are complete.
+retirement, and rollback evidence are complete.
 
 ## Plan Pressure Test
 
@@ -6124,7 +6106,7 @@ retirement, rollback, and map evidence are complete.
   commit boundaries.
 - Verification covers unit, integration, package, Linux/cgroup, real inference,
   release, and production without real-media destructive tests.
-- Result: `proceed after Task 11A refreeze`; live Frigate deployment remains
+- Result: `proceed after Task 11A refreeze`; live shared-GPU deployment remains
   separately gated by Task 11B's representative reserve, priority-signal, and
   shared-health evidence.
 
@@ -6141,12 +6123,12 @@ retirement, rollback, and map evidence are complete.
   producer; segmentation; model runtime; media; failure monitor; existing
   marker and unlink owners.
 - Review Gates: focused tests and scoped diff per task; full local; full idle
-  simulator; isolated pre-publication Frigate candidate; no-runner proof;
+  test host; isolated pre-publication Frigate candidate; no-runner proof;
   digest/release proof; passive Frigate production observation; and Plex
   retirement verification.
 - Rewind Rules: owner/deletion drift returns to design; focused failure returns
   to owning task; any priority contract/runtime/gate change invalidates the
-  candidate, envelope, sampler, and lifecycle chain; simulator disproval
+  candidate, envelope, sampler, and lifecycle chain; test host disproval
   updates evidence-bound policy; rollout failure invokes deletion-off rollback.
 - Evidence: commands/results, issue/release URLs, commits/tag/digest, no hosted
   runs, Plex retirement, and Frigate HTTP/model/chunk/host/GPU/OOM/restart/
@@ -6155,7 +6137,7 @@ retirement, rollback, and map evidence are complete.
 ## Risks
 
 - stable-ts is archived and callback/result construction behavior may differ in
-  the packaged version; simulator gates callback propagation and real result
+  the packaged version; test host gates callback propagation and real result
   rendering before release.
 - Callback yielding cannot stop allocations before first progress; conservative
   baseline chunks and preflight pressure remain mandatory.
@@ -6169,18 +6151,18 @@ retirement, rollback, and map evidence are complete.
   synthetic long media. Identical seam text is deliberately retained when its
   semantic ownership cannot be proven, favouring transcript completeness over
   unsafe automatic deduplication.
-- Host/container `st_dev` may differ across a bind mount; simulator must prove
+- Host/container `st_dev` may differ across a bind mount; test host must prove
   the structured identity comparison before deletion is enabled.
 - Generic tiers are fallback hypotheses. Only a matching immutable exact-runtime
   envelope may promote above them, and failed evidence may demote them before
   release.
-- The shared 3090 showed about 11 GiB free with `qwen3:8b` pinned and about
+- The shared GPU showed about 11 GiB free with a model pinned and about
   17.4 GiB after it was unloaded while the Ollama API remained idle. Both are
   transient observations, never tier authority or a substitute for the
   explicit priority reserve.
 - GPU telemetry loss or a Frigate/Ollama workload increase can pause Subgen
   indefinitely; that is safer than evicting higher-priority workloads.
-- Missing simulator/GHCR credentials or another active workload is a blocker,
+- Missing test host/GHCR credentials or another active workload is a blocker,
   not authority to expose secrets, compete, or use hosted runners.
 - Frigate rollback to v0.3.0 restores broad legacy semantics unless both
   deletion switches and repair deletion are disabled first; public rollback to
@@ -6205,7 +6187,7 @@ retirement, rollback, and map evidence are complete.
 - Evidence: resource/segmentation, failure policy, and release/deployment are
   bounded specialist slices that benefit from fresh implementation and
   two-stage specification/quality review while the root preserves integration.
-- Fallback: root executes a slice inline if simulator/external state makes it
+- Fallback: root executes a slice inline if test host/external state makes it
   serial or a subagent slot is unavailable.
 - User confirmation required: `no` for continued implementation; the core scope
   and Frigate target were explicitly authorized. The Frigate/GPU document

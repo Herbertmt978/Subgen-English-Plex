@@ -433,12 +433,12 @@ pressure and is outside the supported public policy.
 
 For this project's purpose, stay with multilingual `small`, `medium`, or `large-v3`. OpenAI recommends `medium` or `large` for the best translation results in its [Whisper usage guidance](https://github.com/openai/whisper#command-line-usage).
 
-### Frigate deployment boundary
+### Sharing a GPU with Frigate
 
-Ashby's Frigate-hosted Subgen is an operator-specific deployment on a shared
-RTX 3090. It is not the public hardware recommendation. Frigate and, when
-explicitly monitored, Ollama remain higher priority; Subgen never starts, stops, reconfigures, or coordinates either
-service.
+Subgen can share an NVIDIA GPU with Frigate, but this is an advanced,
+operator-specific setup and not the public hardware recommendation. Frigate
+and, when explicitly monitored, Ollama remain higher priority; Subgen never
+starts, stops, reconfigures, or coordinates either service.
 
 That priority is operational, not CUDA preemption. The Subgen runtime never
 queries Frigate or Ollama. A separate, low-priority host producer can read their
@@ -447,31 +447,24 @@ unavailable signal. Subgen samples that signal at safe callbacks; it cannot
 interrupt an already-running CUDA kernel. Five-minute chunks shorten the work
 between safe boundaries without promising zero camera impact.
 
-The gated target uses `WHISPER_MODEL=auto`, exact read-only catalog/identity
-artifacts, `CANONICAL_SHARED_CUDA=True`, `SEGMENTATION_CHUNK_MINUTES=5`, startup
-scan on, and a positive audited `GPU_MEMORY_RESERVE_GIB`;
-`GPU_MEMORY_RESERVE_GIB=auto` is prohibited on that host. The five-minute
-setting is Frigate-only and evidence-bound; public profiles remain `auto`, and
-its profiler, candidate, and production runtime must all use that same policy.
-VM 902's 20 GiB guaranteed balloon floor generates a 17 GiB hard/no-extra-swap
-Subgen limit. The automatic/production runtime must independently qualify that
-exact generated limit, image, and envelope before deployment; earlier 10/12 GiB
-candidate evidence belongs to the superseded runtime and is not release proof.
+A shared-GPU installation uses `WHISPER_MODEL=auto`, exact read-only
+catalog/identity artifacts, `CANONICAL_SHARED_CUDA=True`,
+`SEGMENTATION_CHUNK_MINUTES=5`, and a positive audited `GPU_MEMORY_RESERVE_GIB`;
+`GPU_MEMORY_RESERVE_GIB=auto` is prohibited there. The five-minute setting is
+for shared GPUs only and is evidence-bound; public profiles remain `auto`, and
+the profiler, candidate, and production runtime must all use that same policy.
+Generate the memory limit on that host with `configure_capacity.py`. The image
+and its envelope must qualify under that exact generated limit before
+deployment; evidence from another limit or an earlier runtime does not count.
 
-The finished candidate must pass the relevant packaged inference, translation,
-memory-pressure/recovery and subtitle-joining checks before publication. There
-is no mandatory 72-hour waiting period. Changing runtime bytes or policy requires
-rerunning the affected checks, not relabelling earlier results. Unexpected
-restarts, OOMs, bad joins and shared-service faults must be investigated and
-corrected before release. Keep the preserved rollback until deployment is verified.
+Changing runtime bytes or policy requires rerunning the affected packaged
+inference, translation, memory-pressure/recovery and subtitle-joining checks,
+not relabelling earlier results. Keep the preserved rollback until the
+deployment is verified.
 
-Its intended first-failure policy sets `AUTO_DELETE_INVALID_MEDIA=true` and the
-legacy alias false only after an isolated disposable proof. Deletion remains
-monitor-only; repair stays inactive/report-only. The Plex-hosted Subgen instance
-is retired. Public rollback restores the release you upgraded
-from, while this Frigate deployment has a
-separate preserved v0.3.0 Compose/config, model cache, state, and OCI-identity
-rollback.
+First-failure deletion (`AUTO_DELETE_INVALID_MEDIA=true`, with the legacy alias
+false) should be enabled only after an isolated disposable proof. Deletion
+remains monitor-only; repair stays inactive/report-only.
 
 ### Optional shared-host priority producer
 
@@ -738,8 +731,8 @@ python -m pip install -r requirements-test.txt
 python -m pytest -q
 ```
 
-Run tests, lint, and image builds on the current machine or an approved local
-worker such as the simulator. This project does not use GitHub Actions or
+Run tests, lint, and image builds on the current machine or another local
+machine. This project does not use GitHub Actions or
 GitHub-hosted runners for its test loop or release preparation.
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for the complete local checks. Security issues should follow [SECURITY.md](./SECURITY.md).

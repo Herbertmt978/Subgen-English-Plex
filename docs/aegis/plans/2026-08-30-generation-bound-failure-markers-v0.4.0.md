@@ -15,7 +15,7 @@ A new root module, `subgen_failure_markers.py`, owns the versioned JSON contract
 
 - Python 3.10+ standard library and pytest
 - FastAPI Subgen compatibility facade plus `subgen_core`
-- Docker Compose, the local workstation, and the simulator PC
+- Docker Compose, the local workstation, and the test PC
 - systemd host monitor on Linux
 - Git, GitHub CLI, GitHub Releases, and GHCR without GitHub-hosted runners
 
@@ -27,7 +27,7 @@ A new root module, `subgen_failure_markers.py`, owns the versioned JSON contract
 - `CONTRIBUTING.md`
 - Existing executable contracts under `tests/`
 - User approval on 2026-08-30: public marker/skip after the first qualifying failure; Plex marker and deletion after the first qualifying failure; package as a new release
-- User release constraint on 2026-08-30: do not use GitHub-hosted runners or GitHub Actions for tests/builds; run them locally or on the simulator PC, waking and conditionally shutting down that PC safely
+- User release constraint on 2026-08-30: do not use GitHub-hosted runners or GitHub Actions for tests/builds; run them locally or on the test PC, waking and conditionally shutting down that PC safely
 
 ## Compatibility Boundary
 
@@ -48,11 +48,11 @@ A new root module, `subgen_failure_markers.py`, owns the versioned JSON contract
 - Strict authority: `not applicable`
 - Test posture: `post-change regression`
 - Reason: neither the user nor repository requested strict RED/GREEN TDD; the change will use focused post-change contract tests followed by the full suite and deployment smoke tests.
-- Verification: focused marker, monitor, scanner, packaging, full local pytest, compile, Compose, simulator Docker/test/image boot, isolated marker/delete, and production health checks.
+- Verification: focused marker, monitor, scanner, packaging, full local pytest, compile, Compose, test host Docker/test/image boot, isolated marker/delete, and production health checks.
 
 ## Verification
 
-Every code slice receives focused local regression checks before its scoped commit. Before publication, the complete Python/compile/Compose suite runs locally and again on an idle simulator PC; that simulator also performs the Linux Docker build, HTTP boot, exact-generation replacement, and disposable marker-before-delete smokes. GitHub run history must prove no hosted-runner job was created. Release evidence then covers tag/main identity, simulator-pushed GHCR digest, Plex backup, immutable deployment, HTTP/monitor/permission/limit/OOM/pressure health, and rollback readiness.
+Every code slice receives focused local regression checks before its scoped commit. Before publication, the complete Python/compile/Compose suite runs locally and again on a test PC; that test host also performs the Linux Docker build, HTTP boot, exact-generation replacement, and disposable marker-before-delete smokes. GitHub run history must prove no hosted-runner job was created. Release evidence then covers tag/main identity, test-host-pushed GHCR digest, Plex backup, immutable deployment, HTTP/monitor/permission/limit/OOM/pressure health, and rollback readiness.
 
 ## Aegis Visibility
 
@@ -83,7 +83,7 @@ The existing monitor already owns exact paths, generation fingerprints, atomic s
 
 ## Ripple Signal Triage
 
-The cross-process contract affects the monitor producer, runtime consumer, source and packaged images, all Compose profiles, state-directory ownership guidance, packaging tests, version docs, manual GHCR publication, workflow triggers, simulator lifecycle, and Plex deployment. HTTP APIs, subtitle outputs, queue keys, repair behavior, and Ollama lifecycle are outside the change.
+The cross-process contract affects the monitor producer, runtime consumer, source and packaged images, all Compose profiles, state-directory ownership guidance, packaging tests, version docs, manual GHCR publication, workflow triggers, test host lifecycle, and Plex deployment. HTTP APIs, subtitle outputs, queue keys, repair behavior, and Ollama lifecycle are outside the change.
 
 ## Change Necessity
 
@@ -485,7 +485,7 @@ The on-disk JSON is exactly one schema wrapper plus a sorted entry list:
    - public deletion remains off;
    - existing three-failure delete users set both thresholds to three before upgrade;
    - Plex uses threshold one for both and relies on Sonarr/Radarr to replace deletion gaps.
-   - maintainers run tests and image builds locally or on the simulator PC; automatic GitHub-hosted runner use is disabled.
+   - maintainers run tests and image builds locally or on the test PC; automatic GitHub-hosted runner use is disabled.
 
 5. Set `VERSION` to `0.4.0`; rename the version assertion accordingly; add dated changelog entries and comparison link; create complete release notes with backup, upgrade, smoke, rollback, and known-boundary sections.
 
@@ -518,7 +518,7 @@ The on-disk JSON is exactly one schema wrapper plus a sorted entry list:
 
 **Verification:** package contracts, compile, all Compose files, release metadata, docs search, and scoped staged diff pass.
 
-### Task 6: Run full local verification and simulator-only Docker/image smokes
+### Task 6: Run full local verification and test-host-only Docker/image smokes
 
 **Files:** no intended source changes; fixes found by verification return to the owning task and receive a focused recheck.
 
@@ -554,11 +554,11 @@ The on-disk JSON is exactly one schema wrapper plus a sorted entry list:
    git log --oneline --decorate origin/main..HEAD
    ```
 
-3. Do not use GitHub Actions or the live Plex VM for pre-release testing. Check whether the configured simulator PC is online and whether any user session, pytest process, Docker build/container workload, or task-owned activity marker shows another test in progress. If it is offline, send Wake-on-LAN, record that this task woke it, wait for connectivity, and repeat the activity check. If another workload is active, leave the simulator untouched and pause this slice rather than competing for it.
+3. Do not use GitHub Actions or the live media server for pre-release testing. Check whether the test PC is online and whether any user session, pytest process, Docker build/container workload, or task-owned activity marker shows another test in progress. If it is offline, send Wake-on-LAN, record that this task woke it, wait for connectivity, and repeat the activity check. If another workload is active, leave the test host untouched and pause this slice rather than competing for it.
 
-4. Transfer or clone the verified branch into a simulator temporary directory outside any other checkout, run the full pytest/compile/Compose suite there, build `subgen-english-plex:v0.4.0-candidate`, and start it on `127.0.0.1:19000` with `MONITOR=False`, `SKIP_STARTUP_SCAN=True`, `PROCESS_ADDED_MEDIA=False`, a temporary empty media directory, temporary model/state directories, and no Plex token. Require HTTP 200 from `/status`, then stop/remove the temporary container and retain concise build evidence.
+4. Transfer or clone the verified branch into a test host temporary directory outside any other checkout, run the full pytest/compile/Compose suite there, build `subgen-english-plex:v0.4.0-candidate`, and start it on `127.0.0.1:19000` with `MONITOR=False`, `SKIP_STARTUP_SCAN=True`, `PROCESS_ADDED_MEDIA=False`, a temporary empty media directory, temporary model/state directories, and no Plex token. Require HTTP 200 from `/status`, then stop/remove the temporary container and retain concise build evidence.
 
-5. In a second simulator temporary directory, exercise only disposable fake media:
+5. In a second test host temporary directory, exercise only disposable fake media:
 
    - marker-only threshold one produces a registry and leaves the file;
    - the candidate image reader reports `matched` for the original identity;
@@ -566,11 +566,11 @@ The on-disk JSON is exactly one schema wrapper plus a sorted entry list:
    - threshold-one marker plus delete records marker creation before exact-file deletion;
    - cleanup removes only the named temporary directories and candidate container/image after resolved paths are verified beneath the temporary root.
 
-6. Recheck active users, pytest/build processes, containers, and task markers. Shut down the simulator only when this task woke it and no other workload is active; otherwise leave it running and record why. Never shut down a simulator that was already online before this task.
+6. Recheck active users, pytest/build processes, containers, and task markers. Shut down the test host only when this task woke it and no other workload is active; otherwise leave it running and record why. Never shut down a test host that was already online before this task.
 
 **Verification:** fresh full-suite evidence, clean diff, HTTP 200, and isolated original/replacement/delete evidence. Never use real library files for this smoke.
 
-### Task 7: Publish v0.4.0 and GHCR from the verified simulator build
+### Task 7: Publish v0.4.0 and GHCR from the verified test host build
 
 **Files:** GitHub branch/main, tag, release, hosted-run audit, and GHCR state.
 
@@ -578,7 +578,7 @@ The on-disk JSON is exactly one schema wrapper plus a sorted entry list:
 
 **Change Necessity:** external publication is the authorized distribution step.
 
-**Impact / Compatibility:** publish only after all local and simulator checks pass; no pull request or GitHub-hosted runner is used.
+**Impact / Compatibility:** publish only after all local and test host checks pass; no pull request or GitHub-hosted runner is used.
 
 **Steps:**
 
@@ -619,17 +619,17 @@ The on-disk JSON is exactly one schema wrapper plus a sorted entry list:
    gh release create v0.4.0 --repo Herbertmt978/Subgen-English-Plex --verify-tag --title "Subgen English Plex v0.4.0" --notes-file docs/RELEASE_NOTES_0.4.0.md
    ```
 
-5. On the simulator, recheck that no other workload has appeared, check out the exact `v0.4.0` tag, authenticate to GHCR through an existing secure credential source without printing or copying a token into a file, and run a local BuildKit build/push for both `ghcr.io/herbertmt978/subgen-english-plex:v0.4.0` and `latest`. If the simulator lacks an authorized GHCR credential, stop and report that external credential boundary rather than exposing or inventing one.
+5. On the test host, recheck that no other workload has appeared, check out the exact `v0.4.0` tag, authenticate to GHCR through an existing secure credential source without printing or copying a token into a file, and run a local BuildKit build/push for both `ghcr.io/herbertmt978/subgen-english-plex:v0.4.0` and `latest`. If the test host lacks an authorized GHCR credential, stop and report that external credential boundary rather than exposing or inventing one.
 
-6. Inspect both remote tags from the simulator, require the same manifest digest, pull the version tag on Plex, and record its repository digest. Verify labels and `/status`; deploy the digest, not a mutable tag.
+6. Inspect both remote tags from the test host, require the same manifest digest, pull the version tag on Plex, and record its repository digest. Verify labels and `/status`; deploy the digest, not a mutable tag.
 
-7. After publication, recheck simulator activity and shut it down only if this task woke it and no other workload is active. Leave it on if it was already online or another workload is present.
+7. After publication, recheck test host activity and shut it down only if this task woke it and no other workload is active. Leave it on if it was already online or another workload is present.
 
-**Verification:** live GitHub release exists, tag resolves to verified main, no GitHub Actions run exists for the release commit/tag/release, simulator-built GHCR tags share the recorded digest, the image pulls, and `/status` returns HTTP 200.
+**Verification:** live GitHub release exists, tag resolves to verified main, no GitHub Actions run exists for the release commit/tag/release, test-host-built GHCR tags share the recorded digest, the image pulls, and `/status` returns HTTP 200.
 
 ### Task 8: Back up, deploy, and observe v0.4.0 on Plex
 
-**Files / systems:** Plex VM deployment directory, private backup directory, monitor env/state, systemd unit, Docker Compose project.
+**Files / systems:** media server deployment directory, private backup directory, monitor env/state, systemd unit, Docker Compose project.
 
 **Why:** complete the approved production rollout while preserving recovery and the 8 GiB safety limit.
 
@@ -685,9 +685,9 @@ The on-disk JSON is exactly one schema wrapper plus a sorted entry list:
 - Retirement Boundary: remove scanner pre-probes; retain private state and old directory markers; prior runtime ignores registry.
 - Task Batches: issue/contract; monitor; runtime; packaging/release docs; full verification; GitHub release; Plex rollout.
 - Test Obligations: exact identity, replacement, duplicate basename, malformed/oversized/symlink/outside root, order, defaults, ownership, package, full suite, image/live smoke.
-- Review Gates: focused tests per task, staged diff per commit, complete local and simulator pre-push verification, no-runner proof, release artifact/digest, production health.
+- Review Gates: focused tests per task, staged diff per commit, complete local and test host pre-push verification, no-runner proof, release artifact/digest, production health.
 - Drift / Rewind Rules: schema or owner drift returns to design; test failure returns to owning task; deployment failure invokes preserved rollback.
-- Evidence Required Before Completion: passing local/simulator commands, commits, issue/tag/release URLs, proof of no hosted runs, GHCR digest, HTTP/monitor/limit/OOM/pressure checks, backup/rollback confirmation.
+- Evidence Required Before Completion: passing local/test host commands, commits, issue/tag/release URLs, proof of no hosted runs, GHCR digest, HTTP/monitor/limit/OOM/pressure checks, backup/rollback confirmation.
 - Advisory Boundary: method-pack execution guidance only; not GateDecision, PolicySnapshot, or completion authority.
 
 ## Risks
@@ -697,9 +697,9 @@ The on-disk JSON is exactly one schema wrapper plus a sorted entry list:
 - Corrupt/oversized registry: consumer processes normally with one bounded warning; producer refuses overwrite and blocks marker-dependent deletion.
 - Configuration deadlock: reject enabled deletion threshold above marker threshold.
 - Registry growth: hard cap at 10,000 entries/8 MiB; do not silently evict active evidence in v0.4.0.
-- Release artifact drift: deploy by verified digest after the simulator build/push and remote manifest verification succeed.
-- Simulator ownership: never compete with or shut down another user's test/build; only power off when this task woke the host and a final activity check is clear.
-- GHCR credentials: use only an existing secure simulator credential source; missing package-write authority is a blocker, not a reason to expose a token.
+- Release artifact drift: deploy by verified digest after the test host build/push and remote manifest verification succeed.
+- Test-host ownership: never compete with or shut down another user's test/build; only power off when this task woke the host and a final activity check is clear.
+- GHCR credentials: use only an existing secure test host credential source; missing package-write authority is a blocker, not a reason to expose a token.
 - Production memory pressure: retain the measured 8 GiB hard/no-swap cap and verify events/PSI/OOM after recreation.
 
 ## Retirement
@@ -712,6 +712,6 @@ The on-disk JSON is exactly one schema wrapper plus a sorted entry list:
 ## Execution Route
 
 - Decision: `inline`
-- Evidence: multi-agent execution is disabled; tasks are serially coupled, and Docker/test publication is routed through the simulator without GitHub-hosted runners.
+- Evidence: multi-agent execution is disabled; tasks are serially coupled, and Docker/test publication is routed through the test host without GitHub-hosted runners.
 - Fallback: execute each task in this workspace with scoped commits and checkpointed verification.
 - User confirmation required: `no`; the user approved the design, first-failure default, release, and Plex deployment.
