@@ -14,7 +14,7 @@ Ship `v0.4.0` with an exact file-generation marker after the first qualifying fa
 - Monitor marker-before-delete persistence and audit.
 - Canonical pre-probe runtime enforcement.
 - Source/image/Compose packaging, docs, version, release, and Plex deployment.
-- Local/simulator-only test and image-build execution with automatic GitHub runner triggers disabled.
+- Local/test-host-only test and image-build execution with automatic GitHub runner triggers disabled.
 
 ## Non-goals
 
@@ -27,7 +27,7 @@ Ship `v0.4.0` with an exact file-generation marker after the first qualifying fa
 ## Stop Conditions
 
 - `done`: source, release, artifact, and Plex deployment evidence meet the parent plan.
-- `blocked`: required credentials, host reachability, local/simulator verification, or release infrastructure prevents progress.
+- `blocked`: required credentials, host reachability, local/test host verification, or release infrastructure prevents progress.
 - `needs-verification`: code or deployment exists but required evidence is incomplete.
 - `scope-exceeded`: implementation requires a new owner/API/destructive target beyond the approved plan.
 
@@ -38,7 +38,7 @@ Ship `v0.4.0` with an exact file-generation marker after the first qualifying fa
 - Registry permissions must remain private while readable by the container UID.
 - Public deletion stays off; Plex deletion is explicitly threshold one.
 - The live 8 GiB hard/no-swap limit must survive container recreation.
-- The simulator must be checked for other workloads before use and before shutdown; only a host woken by this task may be shut down by this task.
+- The test host must be checked for other workloads before use and before shutdown; only a host woken by this task may be shut down by this task.
 
 ## BaselineReadSetHint
 
@@ -59,7 +59,7 @@ Ship `v0.4.0` with an exact file-generation marker after the first qualifying fa
 
 ## ImpactStatementDraft
 
-The change affects monitor state, runtime queue policy, scanner ownership, three Compose profiles, image contents, workflow triggers, simulator lifecycle, manual GHCR publication, public defaults, documentation, release metadata, and the Plex deployment. It preserves HTTP, subtitle, queue, repair, and exact deletion contracts.
+The change affects monitor state, runtime queue policy, scanner ownership, three Compose profiles, image contents, workflow triggers, test host lifecycle, manual GHCR publication, public defaults, documentation, release metadata, and the Plex deployment. It preserves HTTP, subtitle, queue, repair, and exact deletion contracts.
 
 ## Execution Readiness View
 
@@ -69,16 +69,16 @@ The change affects monitor state, runtime queue policy, scanner ownership, three
 - Owner / Contract Constraints: shared contract; monitor producer; media enqueue consumer; ops safety deletion.
 - Compatibility Boundary: fail-open transcription, fail-closed deletion, stable routes/outputs/directory markers.
 - Retirement Boundary: remove scanner pre-probes; retain existing state, repair, and `.subgen_skip`.
-- Task Batches: issue, contract, monitor, runtime, package/docs, local/simulator verification, no-runner release, Plex rollout.
+- Task Batches: issue, contract, monitor, runtime, package/docs, local/test host verification, no-runner release, Plex rollout.
 - Test Obligations: parent plan Task 2–8 verification.
-- Review Gates: focused checks and commit per slice; complete local/simulator pre-push suite; no-runner proof; live release/artifact/deployment checks.
+- Review Gates: focused checks and commit per slice; complete local/test host pre-push suite; no-runner proof; live release/artifact/deployment checks.
 - Drift / Rewind Rules: owner/schema drift returns to design; failed evidence returns to owning slice; rollout failure uses backup.
-- Evidence Required Before Completion: local/simulator tests, diffs, commits, issue/release, no-runner proof, digest, image smoke, backup, live health/limits/OOM/pressure.
+- Evidence Required Before Completion: local/test host tests, diffs, commits, issue/release, no-runner proof, digest, image smoke, backup, live health/limits/OOM/pressure.
 - Advisory Boundary: method-pack execution guidance only; not completion authority.
 
 ## TaskStartSnapshot
 
-- Root: `C:/Users/Ashby/Dropbox/PC (3)/Documents/Code/Subgen-English-Plex`
+- Root: `<repository root>`
 - HEAD: `c8403bd722984a99c9b9287e8cce3a228ab102c1`
 - Branch: `Herb/generation-bound-failure-markers`
 - Divergence from `origin/main`: zero behind, three ahead.

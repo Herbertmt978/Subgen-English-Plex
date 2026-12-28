@@ -59,11 +59,11 @@ Success evidence:
 - short files, upload APIs, naming, translation behavior, queue concurrency,
   and completion webhooks remain compatible; and
 - all automated tests, image builds, and publication preparation run locally
-  or on the dedicated simulator, never on GitHub-hosted runners; isolated
+  or on the dedicated test host, never on GitHub-hosted runners; isolated
   candidate acceptance and controlled rollout run on Frigate only where this
   design explicitly requires them.
 
-The implementation stop condition is a locally and simulator-verified `v0.5.0`
+The implementation stop condition is a locally and test-host-verified `v0.5.0`
 release candidate, an isolated post-audit Frigate candidate gate, a continuous
 72-hour private Frigate candidate soak, a same-identity controlled Frigate-host
 promotion, and verified Plex-host retirement. The isolated gate and private soak
@@ -296,7 +296,7 @@ admission inequality, priority reserve, legacy-unit isolation, or immediate
 Frigate abort threshold, and it is never a production limit or model
 authorization. After a staged envelope is written, the profiler container is
 destroyed and its model/cache release is verified. The exact image then starts
-with `auto` under VM 902's generated 17 GiB hard/no-swap cap and repeats every
+with `auto` under the shared-GPU host's generated 17 GiB hard/no-swap cap and repeats every
 fresh identity, runtime, host, cgroup, GPU, margin, and reserve check. If
 `large-v3`'s measured incremental peaks plus margins do not fit that 17 GiB
 boundary, the 12 GiB profiling result cannot qualify it; `medium` and lower
@@ -551,7 +551,7 @@ Pressure is sustained when two consecutive samples show any of:
 
 Cgroup or GPU headroom below half its floor, or a new cgroup OOM event, is
 critical and does not wait for the second sample. Thresholds are internal
-constants in `v0.5.0` so public compatibility is not created before simulator
+constants in `v0.5.0` so public compatibility is not created before test host
 evidence exists.
 
 The stable-ts progress callback is composed with the existing progress display.
@@ -572,15 +572,15 @@ from blocking a higher-priority Frigate or Ollama allocation.
 #### Host-owned priority pressure for shared accelerators
 
 Free VRAM does not prove that GPU compute is available. A candidate-absent
-Frigate control on the shared RTX 3090 showed sustained camera process/skip
+Frigate control on the shared GPU showed sustained camera process/skip
 pressure while roughly 17.5 GiB of VRAM remained free. Global GPU utilization
 is not a valid control input either, because Subgen's own inference raises that
 same counter and would make it self-trigger or oscillate. The higher-priority
 workload must therefore own the compute-pressure decision.
 
 When `PRIORITY_PRESSURE_FILE` is a non-empty absolute path, Subgen treats it as
-a required owner-only host signal. The public default remains empty. Ashby's
-canonical shared-CUDA Frigate deployment must configure it; a fixed schedule or
+a required owner-only host signal. The public default remains empty. The operator's
+canonical shared-CUDA shared-GPU deployment must configure it; a fixed schedule or
 free-VRAM reserve alone is not sufficient for that host. The parent directory
 is mounted read-only into Subgen rather than binding the file itself so atomic
 replacement is visible. The producer and consuming runtime use a dedicated
@@ -1022,9 +1022,9 @@ configures either service. The producer polls exact loopback endpoints every
 five seconds. `FRIGATE_PRIORITY_SIGNAL_FILE` is the host-writer path and
 defaults to `/run/subgen-priority/pressure.json`; it is intentionally distinct
 from the container's normally blank `PRIORITY_PRESSURE_FILE` consumer setting.
-`FRIGATE_PRIORITY_ORIGIN` defaults to and, on Ashby's host, equals
+`FRIGATE_PRIORITY_ORIGIN` defaults to and, on that host, equals
 exactly `http://127.0.0.1:5000`. `OLLAMA_PRIORITY_ORIGIN` defaults blank and is
-also blank on Ashby's host while Ollama is intentionally stopped. Setting it
+also blank on that host while Ollama is intentionally stopped. Setting it
 to `http://127.0.0.1:11434` explicitly enables Ollama as another required,
 fail-closed priority source. A configured origin must be plain HTTP, literal
 `127.0.0.1`, one explicit decimal port in `1..65535`, and contain no userinfo,
@@ -1056,9 +1056,9 @@ field count, missing/multiple rows, or unsupported value is
 fields. GPU memory/utilization is excluded, and Xid/OOM remains an immediate
 host-gate abort rather than a producer classification. URLs, response bodies, and
 private identifiers never enter public status, logs, or evidence. The producer reads the
-private 15-camera expectation policy outside Git, and writes only the coarse
+private per-camera expectation policy outside Git, and writes only the coarse
 signal. That private policy binds the expected Frigate version, camera-map and
-configuration fingerprints, and Ashby's conservative total-detection threshold
+configuration fingerprints, and the operator's conservative total-detection threshold
 of 80 FPS into Task 11B evidence; topology or policy drift asserts fail-closed.
 Frigate 0.17.2 updates `/api/stats` on a slower source cadence, so heartbeat
 polls are not independent decisions: assertion and recovery counters advance
@@ -1465,8 +1465,7 @@ In scope:
 - pressure-aware pause, release, retry, shrink, and recovery;
 - first-failure marker attribution for the original source file;
 - invalid-media-only deletion as an optional monitor policy;
-- a new minor release and controlled Frigate-host deployment using its RTX
-  3090 while Plex remains the media application/source.
+- a new minor release and controlled Frigate-host deployment using its GPU while Plex remains the media application/source.
 
 Compatibility boundaries:
 
@@ -1892,7 +1891,7 @@ Coverage must prove:
     writes a staged external catalog without rebuilding, can retry lower
     candidates in clean processes, and proves that the Frigate-only 12 GiB
     profiling cap cannot authorize a model unless a fresh exact-image auto
-    restart also satisfies its envelope under VM 902's generated 17 GiB
+    restart also satisfies its envelope under the shared-GPU host's generated 17 GiB
     hard/no-swap cap;
 24. candidate OCI config digest and ordered diff IDs survive save/load and
     remote pull;
@@ -1948,13 +1947,13 @@ docker compose -f docker-compose.ghcr.yml config --quiet
 
 No push occurs while a required local check is failing or unrun.
 
-### Simulator evidence
+### Test-host evidence
 
-Before use, confirm the dedicated simulator has no active user, task marker,
+Before use, confirm the dedicated test host has no active user, task marker,
 test, Docker build, or container workload. Wake it only if needed and shut it
 down afterward only if this task woke it and a final activity check is clear.
 
-On the simulator:
+On the test host:
 
 - build the packaged CPU image locally;
 - boot source and packaged profiles with real library scanning and external
@@ -1977,7 +1976,7 @@ On the simulator:
 - keep names, audio, transcripts, and diagnostics private and off GitHub.
 
 Pressure tests start below expected thresholds and increase within explicit
-cgroup caps. They must not compete with another simulator task.
+cgroup caps. They must not compete with another test host task.
 
 No GitHub-hosted runner, GitHub Actions test job, or speculative push is part
 of the test loop.
@@ -1990,7 +1989,7 @@ changelog, release notes, Compose defaults, locally built image, immutable
 digest evidence, and manual publication after the verified commit is on
 `main`.
 
-The Plex-hosted Subgen container is retired before release. Its monitor is
+The former Subgen container is retired before release. Its monitor is
 disabled, its container is removed, and its Compose files, model cache,
 generation markers, state, and prior image remain as recovery evidence. Plex
 itself and library media remain untouched.
@@ -2013,10 +2012,10 @@ AUTO_DELETE_INVALID_MEDIA=true
 AUTO_DELETE_MIN_FAILURES=1
 ```
 
-The Frigate VM has a 24 GiB RAM maximum with a 20 GiB balloon floor. The current
-post-boot read-only snapshot showed about 7.5 GiB `MemAvailable`, no Ollama model
-loaded, and about 18.1 GiB free on its 24 GiB RTX 3090. Earlier readings of about
-11 GiB free with `qwen3:8b` pinned and about 17.4 GiB after it was unloaded are
+The current post-boot read-only snapshot of the shared-GPU host
+showed about 7.5 GiB `MemAvailable`, no Ollama model
+loaded, and about 18.1 GiB free GPU memory. Earlier readings of about
+11 GiB free with a model pinned and about 17.4 GiB after it was unloaded are
 historical context only. None of these momentary readings is a tier guarantee.
 
 The passive audit did not observe or bound incremental Frigate/Ollama demand,
@@ -2063,7 +2062,7 @@ Frigate rollout must:
    priority reserve, legacy-unit isolation, and immediate abort thresholds;
 5. after writing an envelope, destroy the profiler and verify model/cache
    release; repeat the host-side inspect comparison immediately before the
-   exact image starts with `auto` under VM 902's generated 17 GiB hard/no-swap
+   exact image starts with `auto` under the shared-GPU host's generated 17 GiB hard/no-swap
    cap and
    both artifacts mounted read-only. Require three fresh samples plus immediate
    host, cgroup, and exact-device checks, the future explicit priority reserve,
@@ -2086,7 +2085,7 @@ Frigate rollout must:
 7. prove in isolated state whether v0.3.0 reads a disposable v0.5 schema-v1
    marker. If it does not, retain the registry as evidence but do not claim
    rollback skip compatibility;
-8. transfer and run only that exact candidate privately on the Frigate VM for
+8. transfer and run only that exact candidate privately on the shared-GPU host for
    72 continuous hours with the v0.3.0 rollback preserved, deletion off, and
    continuous durable observation of transcription/atomic joins, naturally
    occurring yield/retry, marker handling, Subgen and Frigate health, restart,
@@ -2096,7 +2095,7 @@ Frigate rollout must:
    source, image, runtime-policy, monitored-configuration, or evidence-tool
    change, failed transcription/join, unexpected restart, OOM/Xid, or Frigate
    health breach invalidates the record; correct the issue and restart the full
-   72-hour window. Simulator pressure and disposable marker tests remain
+   72-hour window. Test-host pressure and disposable marker tests remain
    separately required when those paths do not occur naturally;
 9. only after that soak passes, publish the exact soaked OCI identity, verify
    the same config digest and ordered diff IDs after remote pull, then confirm
@@ -2113,7 +2112,7 @@ Public rollback guidance restores v0.4.1 with all deletion paths off.
 Frigate operational rollback instead restores the preserved v0.3.0
 config/cache/OCI identity with both deletion switches false and repair in report
 mode, then restores the captured legacy monitor/repair timer/service states only
-as required by that v0.3.0 rollback. It never recreates Plex-hosted Subgen or
+as required by that v0.3.0 rollback. It never recreates former Subgen or
 changes Frigate/Ollama. Existing markers remain evidence, and they are claimed
 as active rollback skips only if the isolated v0.3.0 compatibility check passed.
 
@@ -2160,14 +2159,14 @@ as active rollback skips only if the isolated v0.3.0 compatibility check passed.
 ### BaselineReadSetHint
 
 - `README.md` and `docs/CONFIGURATION.md` for hardware/default/failure policy;
-- `CONTRIBUTING.md` for owners, local checks, and simulator policy;
+- `CONTRIBUTING.md` for owners, local checks, and test host policy;
 - `docs/aegis/baseline/2026-08-30-initial-baseline.md` for runtime and marker
   boundaries;
 - the generation-bound marker design and ADR 0001 for fingerprint semantics;
 - `subgen_core/transcription.py`, `model_runtime.py`, `media.py`, scanner and
   queue paths, facade configuration, monitor, operations safety, Compose
   profiles, and nearby tests;
-- retired Plex deployment evidence, the Frigate host/GPU sharing snapshots,
+- retired Plex deployment evidence, the shared-GPU host/GPU sharing snapshots,
   the audit-owned priority envelope, and installed stable-ts callback behavior;
 - upstream Whisper and faster-whisper model/runtime guidance.
 
@@ -2175,13 +2174,13 @@ as active rollback skips only if the isolated v0.3.0 compatibility check passed.
 
 - Required baseline refs: repository authority, canonical owners, marker
   design, and exact-generation deletion safety.
-- Delivered context refs: prior Plex 8/9 GiB pressure; Frigate's 24 GiB VM RAM
-  maximum, 20 GiB balloon floor, and about 7.5 GiB post-boot `MemAvailable`;
-  no loaded Ollama model and about 18.1 GiB free RTX 3090 VRAM. Historical
-  `qwen3:8b` readings are context only. Passive evidence did not bound
+- Delivered context refs: prior Plex 8/9 GiB pressure; Frigate's
+  about 7.5 GiB post-boot `MemAvailable`;
+  no loaded Ollama model and about 18.1 GiB free GPU VRAM. Historical
+  model readings are context only. Passive evidence did not bound
   incremental priority demand. The first-failure skip and dual-validator
   deletion boundaries remain unchanged.
-- Acknowledged before plan refs: local/simulator-only testing, highest safe
+- Acknowledged before plan refs: local/test-host-only testing, highest safe
   quality when automatic, and immutable release packaging.
 - Cited in design refs: existing inference gate, model cleanup, selected-track
   extraction, structured events, marker-before-delete, and public defaults.
@@ -2199,10 +2198,10 @@ as active rollback skips only if the isolated v0.3.0 compatibility check passed.
   both validators conclusively reject media.
 - Goals and scope refs: Intent, Approved Product Behaviour, and Scope.
 - User/scenario refs: 4/6 GiB public users and the shared-GPU Frigate
-  deployment with the Plex-hosted instance retired.
+  deployment with the former instance retired.
 - Acceptance refs: Verification and Release Acceptance.
 - Open blocker questions: none; the user approved implementation and later
-  amended the deployment target to Frigate's shared RTX 3090.
+  amended the deployment target to Frigate's shared GPU.
 - Decision: `ready` for amended implementation planning.
 
 ### ImpactStatementDraft
@@ -2210,7 +2209,7 @@ as active rollback skips only if the isolated v0.3.0 compatibility check passed.
 - Affected layers: configuration, media probing, local-file transcription,
   model lifecycle, progress callback, chunk/result assembly, structured
   failure events, monitor policy, Compose, docs, tests, release, Plex
-  retirement, and Frigate deployment.
+  retirement, and shared-GPU deployment.
 - Canonical invariants: one queue, one inference gate, one selected stream, one
   final output, original-path identity, marker before delete, exact-generation
   destructive checks, and deletion off by default.
@@ -2279,7 +2278,7 @@ Decision: `add-with-proof` for both cohesive owners.
 - Falsifiers: chunk inference still reaches cgroup OOM before callback,
   structured merge loses boundary text, pressure cannot safely release the
   model, or any indeterminate/valid sample reaches delete selection.
-- Verdict: aligned, subject to simulator evidence.
+- Verdict: aligned, subject to test host evidence.
 
 ### Baseline Role Alignment and ADR Signal
 

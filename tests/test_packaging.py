@@ -557,7 +557,7 @@ def test_readme_quick_start_uses_runnable_missing_evidence_base_profile():
 def test_readme_separates_public_fallbacks_from_frigate_shared_gpu_policy():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     hardware = _markdown_section(readme, "Model and hardware")
-    frigate = _markdown_section(readme, "Frigate deployment boundary")
+    frigate = _markdown_section(readme, "Sharing a GPU with Frigate")
 
     for capacity in ("4 GiB", "6 GiB", "9 GiB"):
         assert capacity in hardware
@@ -565,13 +565,13 @@ def test_readme_separates_public_fallbacks_from_frigate_shared_gpu_policy():
     assert "ModelEnvelope" in hardware
     assert "large-v3" in hardware
     assert "never silently downgraded" in hardware
-    assert "RTX 3090" in frigate
+    assert "not the public hardware recommendation" in frigate
     assert "GPU_MEMORY_RESERVE_GIB" in frigate
     assert "auto" in frigate
-    assert "20 GiB guaranteed balloon floor" in frigate
-    assert "17 GiB hard/no-extra-swap" in frigate
-    assert "earlier 10/12 GiB" in frigate
-    assert "v0.3.0" in frigate
+    assert "CANONICAL_SHARED_CUDA=True" in frigate
+    assert "SEGMENTATION_CHUNK_MINUTES=5" in frigate
+    assert "configure_capacity.py" in frigate
+    assert "earlier runtime does not count" in frigate
 
 
 def test_contributor_compile_check_covers_subgen_core():
@@ -862,12 +862,11 @@ def test_proposed_v0_5_adr_is_indexed_without_premature_acceptance():
     assert "acceptance pending" in index.casefold()
 
 
-def test_contributing_requires_local_or_idle_simulator_verification():
+def test_contributing_requires_local_or_test_machine_verification():
     contributing = (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8")
     assert "GitHub-hosted runners are disabled" in contributing
-    assert "simulator PC" in contributing
+    assert "separate test machine" in contributing
     assert "no other user" in contributing
-    assert "only if your task woke it" in contributing
     assert "not dispatched for v0.5.0" in contributing
     assert "image publication" in contributing
 

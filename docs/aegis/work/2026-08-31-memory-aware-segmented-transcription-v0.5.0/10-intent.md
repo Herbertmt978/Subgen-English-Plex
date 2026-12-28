@@ -3,9 +3,9 @@
 ## TaskIntentDraft
 
 - Requested outcome: Release and deploy memory-aware segmented transcription with highest-safe automatic model selection and invalid-media-only optional deletion
-- Goal: Complete v0.5.0 locally and on the simulator, prove the exact CUDA candidate safely on Frigate, run that identity privately for 72 continuous hours before publication, publish only the soaked immutable image, and confirm the same bytes under the final Frigate policy while Plex-hosted Subgen remains retired
+- Goal: Complete v0.5.0 locally and on the test host, prove the exact CUDA candidate safely on Frigate, run that identity privately for 72 continuous hours before publication, publish only the soaked immutable image, and confirm the same bytes under the final Frigate policy while former Subgen remains retired
 - Success evidence:
-- Focused and full local tests, constrained simulator inference and pressure tests, exact-backend model envelopes, invalid-only deletion proof, isolated Frigate candidate evidence, a passing evidence-bound 72-hour private soak, the identical release digest, and healthy same-identity Frigate confirmation
+- Focused and full local tests, constrained test host inference and pressure tests, exact-backend model envelopes, invalid-only deletion proof, isolated Frigate candidate evidence, a passing evidence-bound 72-hour private soak, the identical release digest, and healthy same-identity Frigate confirmation
 - Stop condition: Done when every plan task and review gate passes; otherwise stop as blocked, needs-verification, or scope-exceeded with recoverable state
 - Non-goals:
 - Sonarr/Radarr API integration
@@ -84,11 +84,11 @@ Slice Card:
   subtitle text, path hashes, or user-supplied labels by default; MQTT failure
   cannot stop subtitle work
 - Verification: focused and related local tests, observer tests, compilation,
-  Ruff, and whitespace checks, followed by exact simulator and disposable
-  HAOS-DEV validation, isolated production Frigate/Home Assistant acceptance,
+  Ruff, and whitespace checks, followed by exact test host and disposable
+  development Home Assistant validation, isolated production Frigate/Home Assistant acceptance,
   and the unchanged continuous 72-hour private soak
 - Stop: continue locally while evidence is green; remain needs-verification if
-  exact simulator/HAOS-DEV or production acceptance is absent; block release on
+  exact test host/development Home Assistant or production acceptance is absent; block release on
   any candidate change, failed production gate, or failed/interrupted soak
 
 This slice extends observability only. It does not change the established

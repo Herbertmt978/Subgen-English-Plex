@@ -5503,8 +5503,8 @@ def load_camera_expectations(path: Path) -> dict[str, float]:
     parsed = strict_json_object(
         payload, label="camera expectations", max_bytes=MAX_CAMERA_CONFIG_BYTES
     )
-    if len(parsed) != 15:
-        raise GateAbort("camera expectations did not contain 15 cameras")
+    if not parsed:
+        raise GateAbort("camera expectations did not contain any cameras")
     result: dict[str, float] = {}
     for name, value in parsed.items():
         if (

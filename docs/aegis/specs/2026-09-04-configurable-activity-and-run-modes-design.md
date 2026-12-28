@@ -13,7 +13,7 @@ Subgen v0.5 will expose two independent, human-readable settings:
   dedicated transcription worker.
 
 `balanced` and `adaptive` are the public defaults. The private Frigate
-deployment uses `passive` and `adaptive` because the RTX 3090 is shared with
+deployment uses `passive` and `adaptive` because the GPU is shared with
 live camera detection and embeddings.
 
 These settings never disable segmentation, model admission, pressure
@@ -237,7 +237,7 @@ Local tests must cover:
   defaults exactly once.
 
 No GitHub-hosted runner is used for development or qualification. Heavyweight
-and cross-hardware tests run locally or on the approved simulator. The private
+and cross-hardware tests run locally or on the approved test host. The private
 Frigate candidate uses `passive/adaptive`, deletion off, the explicit 4 GiB RAM
 reserve, the explicit 8 GiB VRAM reserve, one worker, and the five-minute shared
 GPU chunk cap. Acceptance requires 72 uninterrupted hours, representative
@@ -283,7 +283,7 @@ embedding evidence.
   `subgen_override.py`, `resource_management.py`, `model_runtime.py`,
   `transcription.py`, `human_progress.py`, supplied Compose profiles, current
   configuration documentation, and current tests.
-- Acknowledged: the live Frigate deployment is shared CUDA and therefore must
+- Acknowledged: the live shared-GPU deployment is shared CUDA and therefore must
   remain adaptive.
 - Missing: none for the approved design.
 - Decision: continue to implementation planning after written-spec review.

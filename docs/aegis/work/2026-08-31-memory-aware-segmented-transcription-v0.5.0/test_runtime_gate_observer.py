@@ -1451,7 +1451,7 @@ def test_evidence_binds_separate_observer_and_sampler_without_private_values() -
             "observer_sha256": "1" * 64,
             "sampler_sha256": "2" * 64,
             "gate_token_sha256": "3" * 64,
-            "camera_count": 15,
+            "camera_count": 3,
         }
     )
     evidence.seal(
@@ -3118,7 +3118,7 @@ def profiler_release_bundle(
                 "health": "healthy",
             },
             "frigate_metrics": {
-                "camera_count": 15,
+                "camera_count": 3,
                 "camera_low_count": 0,
                 "camera_min_process_ratio": 1.0,
                 "camera_max_skipped_fps": 0.0,

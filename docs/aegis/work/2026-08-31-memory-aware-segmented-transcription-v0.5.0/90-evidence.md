@@ -24,7 +24,7 @@ No evidence has been recorded yet.
 - Type: exact Linux owner-tool identity, cleanup lifecycle, and private gate
   preflight evidence
 - Source: local commit `74b2c008cd91e800320f96a3f8fe743dafd71367`,
-  its simulator-verified archive, and the private Frigate Task 11B gate root;
+  its test-host-verified archive, and the private Frigate Task 11B gate root;
   no GitHub-hosted runner, public ref, registry release tag, production Home
   Assistant change, real-media mutation, or Frigate configuration change was used
 - Summary: The observer's mistaken RFC 4122 version/variant requirement was
@@ -97,7 +97,7 @@ No evidence has been recorded yet.
 
 - Artifact key: task-11b-rejected-590ccb3-http-response-lifetime
 - Type: live defect reproduction plus local cross-platform regression
-- Source: the exact `590ccb3` producer on the Frigate host and the corrected
+- Source: the exact `590ccb3` producer on the shared-GPU host and the corrected
   local working tree; no GitHub-hosted runner was used
 - Summary: The exact Frigate producer parsed its bound policy, live config,
   NVIDIA source, and Frigate source successfully, but every bounded loopback
@@ -114,7 +114,7 @@ No evidence has been recorded yet.
   compileall, bounded Ruff fatal checks, Ruff formatting, and whitespace checks
   also passed. This evidence rejects `590ccb3` and provides no deployment or
   publication authority until a replacement identity repeats its Linux,
-  simulator, Frigate acceptance, and 72-hour soak gates.
+  test host, Frigate acceptance, and 72-hour soak gates.
 - Verifier: root coordinator
 
 ## EvidenceBundleDraft
@@ -129,7 +129,7 @@ No evidence has been recorded yet.
   from a 4,402,987,008-byte archive with transfer SHA-256
   `ae8a352eb211637c8988757dc7fee1b73ec666e82a8cd72e5ed1f3e2fee235a0`.
   The corrected priority producer published fresh clear signals with zero
-  restarts. Seven candidate-absent samples over 30 seconds kept all 15 cameras
+  restarts. Seven candidate-absent samples over 30 seconds kept all cameras
   at process ratio 1.0 and zero skipped FPS, detection FPS below 80, Frigate
   healthy with zero restarts, Ollama unloaded, and about 17,833 MiB VRAM free.
   Pre-start argument validation then exposed a stale 10 GiB automatic-runtime
@@ -149,7 +149,7 @@ No evidence has been recorded yet.
 
 - Artifact key: task-11b-owner-tool-cross-platform-private-root
 - Type: exact-archive Linux defect reproduction plus local test correction
-- Source: `0627f66` on simulator Linux and the subsequent local test-only
+- Source: `0627f66` on test host Linux and the subsequent local test-only
   working tree; no GitHub-hosted runner or live candidate was used
 - Summary: The exact archive contained the corrected 17 GiB sampler, but the
   focused Linux owner-tool suite stopped on two platform assumptions in
@@ -175,7 +175,7 @@ No evidence has been recorded yet.
 
 - Artifact key: plex-subgen-retirement
 - Type: operational
-- Source: Plex VM read-only checks plus scoped Subgen retirement
+- Source: media server read-only checks plus scoped Subgen retirement
 - Summary: Subgen container removed, monitor disabled, no Subgen process or port 9000 listener, Plex HTTP 200, and Compose/model/state/prior image retained with a private recovery manifest
 - Verifier: root coordinator
 
@@ -183,16 +183,16 @@ No evidence has been recorded yet.
 
 - Artifact key: frigate-postboot-baseline
 - Type: operational
-- Source: Frigate VM and Proxmox audit task
-- Summary: Balloon floor 20 GiB/max 24 GiB active; 15 cameras live at 8/2/1 fps; Frigate and v0.3.0 Subgen up with zero post-boot restarts; no loaded Ollama model; no disk errors; about 7.5 GiB guest MemAvailable
-- Verifier: independent Proxmox audit task
+- Source: shared-GPU host audit task
+- Summary: All cameras live; Frigate and v0.3.0 Subgen up with zero post-boot restarts; no loaded Ollama model; no disk errors; about 7.5 GiB guest MemAvailable
+- Verifier: independent host audit task
 
 ## EvidenceBundleDraft
 
 - Artifact key: frigate-gpu-amendment-final-approval
 - Type: review
 - Source: independent final amendment re-review
-- Summary: Historical approval of the exact-image catalog/identity bootstrap, Task 2A/2B/2C ordering, feasible fallback budgets, unconditional profiler packaging, margin-consistent admission, then-current 12 GiB profiling-only to 10 GiB production requalification, shared-GPU fail-closed behavior, candidate identity chain, unit isolation, and rollback boundaries. The 10 GiB production boundary was superseded on 2026-09-02 by the 17 GiB cap generated from VM 902's 20 GiB guaranteed floor.
+- Summary: Historical approval of the exact-image catalog/identity bootstrap, Task 2A/2B/2C ordering, feasible fallback budgets, unconditional profiler packaging, margin-consistent admission, then-current 12 GiB profiling-only to 10 GiB production requalification, shared-GPU fail-closed behavior, candidate identity chain, unit isolation, and rollback boundaries. The 10 GiB production boundary was superseded on 2026-09-02 by the 17 GiB cap generated from the shared-GPU host's 20 GiB guaranteed floor.
 - Verifier: /root/review_corrected_gpu_amendment
 
 ## EvidenceBundleDraft
@@ -215,9 +215,9 @@ No evidence has been recorded yet.
 
 - Artifact key: frigate-passive-gpu-baseline
 - Type: operational
-- Source: Proxmox/Frigate audit after balloon activation
-- Summary: RTX 3090 total 24,576 MiB, about 18,111 MiB free with Frigate and legacy Subgen resident, no loaded Ollama model, all cameras live, and zero post-boot container restarts. Passive evidence could not bound maximum incremental higher-priority demand, so deployment remains blocked. A future candidate gate proposal uses a 2,048 MiB reaction margin, at least 15 minutes of representative traffic, and immediate abort on Xid/OOM, restart increase, sustained camera-FPS regression, detector stalls/errors, or embedding errors.
-- Verifier: independent Proxmox audit task
+- Source: Shared-GPU host audit
+- Summary: About 18,111 MiB GPU memory free with Frigate and legacy Subgen resident, no loaded Ollama model, all cameras live, and zero post-boot container restarts. Passive evidence could not bound maximum incremental higher-priority demand, so deployment remains blocked. A future candidate gate proposal uses a 2,048 MiB reaction margin, at least 15 minutes of representative traffic, and immediate abort on Xid/OOM, restart increase, sustained camera-FPS regression, detector stalls/errors, or embedding errors.
+- Verifier: independent host audit task
 
 ## EvidenceBundleDraft
 
@@ -399,8 +399,8 @@ No evidence has been recorded yet.
 
 - Artifact key: task-7-final-linux-verification
 - Type: command
-- Source: checksum-verified local patch applied to public base `af11933` in a dedicated Ubuntu 24.04 simulator venv
-- Summary: All 158 Linux marker/monitor/repair tests passed, including descriptor-relative unlink, marker durability, flock, symlink, hardlink, and recovery cases; the complete simulator suite passed 1,101 tests with one expected skip and one third-party Starlette warning. The task-owned artifacts were removed and the task-woken simulator was shut down and verified offline
+- Source: checksum-verified local patch applied to public base `af11933` in a dedicated Ubuntu 24.04 test host venv
+- Summary: All 158 Linux marker/monitor/repair tests passed, including descriptor-relative unlink, marker durability, flock, symlink, hardlink, and recovery cases; the complete test host suite passed 1,101 tests with one expected skip and one third-party Starlette warning. The task-owned artifacts were removed and the task-woken test host was shut down and verified offline
 - Verifier: root coordinator
 
 ## EvidenceBundleDraft
@@ -455,7 +455,7 @@ No evidence has been recorded yet.
 
 - Artifact key: task-10-final-platform-verification
 - Type: command
-- Source: fresh Windows verification and checksum-matched Ubuntu 24.04 simulator source at runtime commit `4418b3c97296a04b311d29d9ce52abefef64e108`
+- Source: fresh Windows verification and checksum-matched Ubuntu 24.04 test host source at runtime commit `4418b3c97296a04b311d29d9ce52abefef64e108`
 - Summary: Windows passed 1,058 tests with 79 expected skips; Linux passed 1,136 tests with one expected skip. Compileall, bounded Ruff, whitespace, and every base/base-plus-ModelEnvelope Compose rendering passed without a GitHub-hosted runner.
 - Verifier: root coordinator
 
@@ -519,8 +519,8 @@ No evidence has been recorded yet.
 
 - Artifact key: task-12-anonymous-engine-preflight
 - Type: command
-- Source: live read-only context/Engine-ID inventory followed by local package provisioning and empty-engine verification on the task-owned simulator
-- Summary: The simulator's Windows `default` and `desktop-linux` contexts resolved to the same non-empty Docker Desktop Engine and were rejected as false isolation. Docker Engine 29.1.3 was installed in the existing Ubuntu 24.04 WSL environment; its daemon is active on its local Unix socket, has a distinct Engine ID, and contained zero images and zero containers. No GitHub runner or registry mutation was used. The final release gate must still use an empty task-scoped Docker configuration, perform the anonymous digest pull/HTTP smoke, clean every exact task-owned object, and prove this engine empty again.
+- Source: live read-only context/Engine-ID inventory followed by local package provisioning and empty-engine verification on the task-owned test host
+- Summary: The test host's Windows `default` and `desktop-linux` contexts resolved to the same non-empty Docker Desktop Engine and were rejected as false isolation. Docker Engine 29.1.3 was installed in the existing Ubuntu 24.04 WSL environment; its daemon is active on its local Unix socket, has a distinct Engine ID, and contained zero images and zero containers. No GitHub runner or registry mutation was used. The final release gate must still use an empty task-scoped Docker configuration, perform the anonymous digest pull/HTTP smoke, clean every exact task-owned object, and prove this engine empty again.
 - Verifier: root coordinator
 
 ## EvidenceBundleDraft
@@ -572,7 +572,7 @@ No evidence has been recorded yet.
 - Artifact key: task-11b-frigate-only-control-failed
 - Type: command
 - Source: create-once owner-only candidate-absent 900-second Frigate control
-  using the frozen 15-camera map, five-second cadence, and unchanged thresholds
+  using the frozen camera map, five-second cadence, and unchanged thresholds
 - Summary: The 181-sample/900.071-second seal recorded
   `clean_for_gate=false`, 51 skipped-FPS breach samples, 45 low-ratio samples,
   75-second longest skipped and low-ratio streaks, maximum 6.3 skipped FPS,
@@ -726,7 +726,7 @@ No evidence has been recorded yet.
 
 - Artifact key: task-11a-priority-producer-final-local-verification
 - Type: local cross-platform command verification
-- Source: final distinct-generation Frigate host producer, generic signal
+- Source: final distinct-generation shared-GPU host producer, generic signal
   encoder/reader, controller recovery high-water, optional package surfaces,
   and human release documentation; no GitHub-hosted runner or live host was
   used
@@ -850,15 +850,15 @@ No evidence has been recorded yet.
 
 - Artifact key: task-10-post-amendment-runtime-and-image-freeze
 - Type: immutable source and container-image identity
-- Source: local Git commit 3bef1fe and simulator Docker image inspect
-- Summary: The post-amendment v0.5.0 runtime is frozen at commit 3bef1fe335ae9c1132cd78ea8c25f727e0fa5453. The simulator candidate tag subgen-english-plex:v0.5.0-candidate-3bef1fe resolves to image sha256:4296fc6af2b406264b06eb8f4a9f032a26147de4f6ae3638806f552001c6f6a7. No mutable release tag or GitHub ref was created.
+- Source: local Git commit 3bef1fe and test host Docker image inspect
+- Summary: The post-amendment v0.5.0 runtime is frozen at commit 3bef1fe335ae9c1132cd78ea8c25f727e0fa5453. The test host candidate tag subgen-english-plex:v0.5.0-candidate-3bef1fe resolves to image sha256:4296fc6af2b406264b06eb8f4a9f032a26147de4f6ae3638806f552001c6f6a7. No mutable release tag or GitHub ref was created.
 - Verifier: root coordinator
 
 ## EvidenceBundleDraft
 
 - Artifact key: task-10-cpu4-constrained-inference
 - Type: exact constrained CPU transcription gate
-- Source: sealed simulator 4 GiB candidate evidence for the frozen image
+- Source: sealed test host 4 GiB candidate evidence for the frozen image
 - Summary: The exact 4 GiB/no-swap CPU candidate completed the 31-minute speech fixture with the auto-selected small model and produced one valid SRT containing 405 monotonic cues. Peak memory was 2,422,546,432 bytes; swap remained zero; cgroup OOM events, OOMKilled, and restart count remained zero.
 - Verifier: root coordinator
 
@@ -866,7 +866,7 @@ No evidence has been recorded yet.
 
 - Artifact key: task-10-cpu6-pressure-attempts-9-through-11
 - Type: sealed same-cgroup pressure-attempt evidence
-- Source: simulator attempt directories 9, 10, and 11 under the immutable task root
+- Source: test host attempt directories 9, 10, and 11 under the immutable task root
 - Summary: Attempts 9-11 were each treated as new one-shot candidates and sealed inconclusive, never passed or reused. Attempt 11 recorded one HTTP request and one helper launch, a safe 3,296,722,944-byte fixed ramp, 527,945,728-byte post-calibration median, zero swap/events/OOM/restarts, complete mapping release, a final manifest SHA-256 7581a699701919e393a7d346b078a2a546d6e76d10709e2e725c65c2c0d41ec8, and verified removal of its exact container. Its missing run-start artifact is explicitly disclosed by continuity-recovery-note.json.
 - Verifier: root coordinator
 
@@ -892,7 +892,7 @@ No evidence has been recorded yet.
 - Type: local cross-platform, exact-backend, Compose, and disposable-cgroup
   verification
 - Source: the current adaptive-capacity working tree on Windows and the
-  task-owned simulator's Linux Python 3.10/Docker environment; no
+  task-owned test host's Linux Python 3.10/Docker environment; no
   GitHub-hosted runner or live Frigate container was used
 - Summary: The complete Windows suite passed 1,566 tests with 100 expected
   skips and one known third-party warning in 53.23 seconds; compileall and the
@@ -908,7 +908,7 @@ No evidence has been recorded yet.
   `memory.swap.max` was zero, and `oom_score_adj` was 1000. Removing the
   generated capacity file made Compose rendering fail closed. This is
   pre-freeze evidence only: no fresh immutable candidate was built or
-  authorized, and no live Frigate deployment, public ref/release, registry
+  authorized, and no live shared-GPU deployment, public ref/release, registry
   release tag, or media changed.
 - Verifier: root coordinator
 
@@ -930,16 +930,16 @@ No evidence has been recorded yet.
   full pre-decode inventory barrier, aggregate sensor calculations, privacy
   boundary, 60-second refresh, reconnect/failure handling, and observer parsing
   only at the local source boundary. They do not prove the exact candidate on
-  the simulator, Home Assistant discovery in HAOS-DEV or production, Frigate
+  the test host, Home Assistant discovery in development Home Assistant or production, Frigate
   coexistence, a continuous 72-hour soak, deployment, or publication.
 - Verifier: root coordinator
 
 ## EvidenceBundleDraft
 
-- Artifact key: task-8a-mqtt-candidate-freeze-and-simulator-wake
+- Artifact key: task-8a-mqtt-candidate-freeze-and-test-host-wake
 - Type: runtime-check
-- Source: local Git plus configured vm_access and Proxmox LAN-local Wake-on-LAN
-- Summary: Frozen exact source commit 590ccb3c81c2a6d5b503a1a1b9fd556744af985c and archive SHA-256 20859CD72561E4F055E7DC1E96D76CC626D2F93F37699882F03A1184714E60FE. The simulator remained unreachable after two configured wake sequences and one LAN-local wake sequence; no remote candidate or protected-container mutation occurred. HAOS-DEV VM 103 was restored to pre-subgen-mqtt-20260902 and verified stopped.
+- Source: local Git plus configured remote access and Wake-on-LAN
+- Summary: Frozen exact source commit 590ccb3c81c2a6d5b503a1a1b9fd556744af985c and archive SHA-256 20859CD72561E4F055E7DC1E96D76CC626D2F93F37699882F03A1184714E60FE. The test host remained unreachable after two configured wake sequences and one LAN-local wake sequence; no remote candidate or protected-container mutation occurred. The development Home Assistant instance was restored to its earlier snapshot and verified stopped.
 - Verifier: root coordinator
 
 ## EvidenceBundleDraft
@@ -947,7 +947,7 @@ No evidence has been recorded yet.
 - Artifact key: task-11b-linux-portability-and-reproducible-image-boundary
 - Type: exact Linux regression, build-context, and immutable-image verification
 - Source: local commits `d311180` and `c7f1fd1`, their SHA-256-matched source
-  archives, and the approved simulator's Ubuntu 24.04 Docker 29.1.3 runtime;
+  archives, and the approved test host's Ubuntu 24.04 Docker 29.1.3 runtime;
   no GitHub-hosted runner, live Frigate candidate, production Home Assistant,
   registry, public ref, release, or real media was used
 - Summary: The exact `d311180` Linux run passed 2,022 tests with ten expected

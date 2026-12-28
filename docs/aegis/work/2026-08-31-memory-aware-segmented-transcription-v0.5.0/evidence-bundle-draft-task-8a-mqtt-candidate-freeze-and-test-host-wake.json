@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "aegis.schema.v0",
+  "artifactKey": "task-8a-mqtt-candidate-freeze-and-test-host-wake",
+  "type": "runtime-check",
+  "source": "local Git plus configured remote access and Wake-on-LAN",
+  "summary": "Frozen exact source commit 590ccb3c81c2a6d5b503a1a1b9fd556744af985c and archive SHA-256 20859CD72561E4F055E7DC1E96D76CC626D2F93F37699882F03A1184714E60FE. The test host remained unreachable after two configured wake sequences and one LAN-local wake sequence; no remote candidate or protected-container mutation occurred. The development Home Assistant instance was restored to its earlier snapshot and verified stopped.",
+  "verifier": "root coordinator"
+}

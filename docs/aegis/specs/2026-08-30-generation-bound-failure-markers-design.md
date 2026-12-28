@@ -103,11 +103,11 @@ The release change set includes:
 Release acceptance requires:
 
 1. focused marker tests, the full pytest suite, compile checks, and all three Compose validations pass locally;
-2. the complete suite, Docker build, HTTP boot, and disposable-media smokes pass on the simulator PC without invoking GitHub Actions;
-3. before simulator use, confirm no other test/build workload is active; wake it only when needed, and shut it down afterwards only if this task woke it and a final activity check is clear;
+2. the complete suite, Docker build, HTTP boot, and disposable-media smokes pass on the test PC without invoking GitHub Actions;
+3. before test host use, confirm no other test/build workload is active; wake it only when needed, and shut it down afterwards only if this task woke it and a final activity check is clear;
 4. automatic GitHub workflow triggers are disabled, the verified branch is fast-forwarded to current remote `main` without a pull request, and no hosted-runner job is created;
 5. `v0.4.0` identifies the reviewed main-branch commit and the GitHub Release is published from `docs/RELEASE_NOTES_0.4.0.md`;
-6. the simulator builds and pushes `ghcr.io/herbertmt978/subgen-english-plex:v0.4.0` and `latest`, and the immutable digest is recorded;
+6. The test host builds and pushes `ghcr.io/herbertmt978/subgen-english-plex:v0.4.0` and `latest`, and the immutable digest is recorded;
 7. the packaged image boots with scanning disabled and returns HTTP 200 from `/status`;
 8. an isolated temporary-media smoke proves matching-generation skip, replacement-generation acceptance, and threshold-one marker-before-delete sequencing without touching library media;
 9. Plex configuration and monitor state are backed up before migration, and the previous deployment is retained until the new image, monitor, production scan, and failure-marker reads are healthy;
